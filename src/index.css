@@ -1,0 +1,461 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Lora", Georgia, serif;
+  --font-body: "Lora", Georgia, serif;
+  --font-lora: "Lora", Georgia, serif;
+  --font-playfair: "Playfair Display", Georgia, serif;
+  --font-script: "Great Vibes", cursive;
+  --font-cursive: "Great Vibes", cursive;
+}
+
+body {
+  font-family: 'Lora', Georgia, serif;
+  color: var(--text-color, #000000);
+  background-color: var(--surface-color, #ffffff);
+}
+
+input, textarea, select {
+  font-family: 'Lora', Georgia, serif;
+  color: #111827; /* Force dark text for form fields on light surfaces */
+}
+
+/* Hide spin-buttons for input type=number */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.glass {
+  @apply backdrop-blur-xl border;
+  border-color: var(--primary-border, rgba(255, 255, 255, 0.22));
+  background-color: var(--glass-color, rgba(255, 255, 255, 0.84));
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  backdrop-filter: blur(20px) saturate(135%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 40px rgba(0, 0, 0, 0.16);
+}
+
+/* Automatic Luxury Dark Mode for Admin Panel (forces crisp white typography on dark glass) */
+.admin-dark-mode {
+  --text-color: #ffffff;
+  color: #ffffff;
+}
+
+/* Headings follow the surface's --text-color variable so white/light cards automatically switch headings back to crisp black */
+:where(.admin-dark-mode) :where(h1, h2, h3, h4, h5, h6) {
+  color: var(--text-color, #ffffff);
+}
+
+.admin-dark-mode .glass {
+  --text-color: #ffffff;
+  background-color: rgba(18, 15, 13, 0.72);
+  border-color: rgba(255, 245, 230, 0.14);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 44px rgba(0, 0, 0, 0.42);
+}
+
+/* Zero-specificity dark-glass text & form defaults: overrides Tailwind @layer utilities on dark glass,
+   while ALWAYS yielding cleanly to any white/light box, button, or input below. */
+:where(.admin-dark-mode .glass) :where(
+  .text-black,
+  .text-gray-900,
+  .text-gray-800,
+  .text-gray-700,
+  .text-stone-900,
+  .text-stone-800,
+  .text-stone-700
+) {
+  color: #f8f5f0;
+}
+
+:where(.admin-dark-mode .glass) :where(
+  .text-gray-600,
+  .text-gray-500,
+  .text-stone-600,
+  .text-stone-500
+) {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.admin-dark-mode :where(.glass) input:where(:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="file"])),
+.admin-dark-mode :where(.glass) textarea,
+.admin-dark-mode :where(.glass) select {
+  background-color: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 245, 230, 0.18);
+  color: #ffffff;
+}
+
+.admin-dark-mode :where(.glass) input::placeholder,
+.admin-dark-mode :where(.glass) textarea::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.admin-dark-mode :where(.glass) option {
+  background-color: #1a1614;
+  color: #ffffff;
+}
+
+/* Boost semi-transparent light boxes inside dark glass to crisp ivory/white so they never look muddy gray */
+.admin-dark-mode .glass :is(
+  .bg-stone-50\/70,
+  .bg-stone-50\/60,
+  .bg-gray-50\/70,
+  .bg-white\/75,
+  .bg-white\/70,
+  .bg-white\/60,
+  .bg-white\/50,
+  .bg-white\/40
+):not(input):not(textarea):not(select) {
+  background-color: rgba(255, 255, 255, 0.94);
+}
+
+/* ANY white or light-tinted box, card, label, or button inside Admin Dark Mode ALWAYS forces crisp dark/black text */
+.admin-dark-mode :is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/85,
+  .bg-white\/80,
+  .bg-white\/75,
+  .bg-white\/70,
+  .bg-white\/60,
+  .bg-white\/50,
+  .bg-white\/40,
+  .bg-stone-50,
+  .bg-stone-50\/70,
+  .bg-stone-50\/60,
+  .bg-stone-50\/50,
+  .bg-stone-100,
+  .bg-stone-200,
+  .bg-gray-50,
+  .bg-gray-50\/70,
+  .bg-gray-100,
+  .bg-gray-100\/50,
+  .bg-gray-200,
+  .bg-gray-200\/80,
+  .bg-amber-50,
+  .bg-amber-50\/90,
+  .bg-amber-50\/70,
+  .bg-amber-50\/60,
+  .bg-amber-100,
+  .bg-amber-100\/70,
+  .bg-amber-200,
+  .bg-emerald-50,
+  .bg-emerald-50\/70,
+  .bg-emerald-50\/40,
+  .bg-emerald-100,
+  .bg-emerald-100\/80,
+  .bg-green-50,
+  .bg-green-100,
+  .bg-teal-50\/70,
+  .bg-teal-100\/70,
+  .bg-blue-50,
+  .bg-sky-50,
+  .bg-sky-100,
+  .bg-purple-50,
+  .bg-purple-100,
+  .bg-pink-100
+):not(input):not(textarea):not(select) {
+  --text-color: #111827;
+  color: #111827;
+}
+
+/* Restore crisp black/dark text for all neutral text classes & headings inside any white/light box */
+.admin-dark-mode :is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/85,
+  .bg-white\/80,
+  .bg-white\/75,
+  .bg-white\/70,
+  .bg-white\/60,
+  .bg-white\/50,
+  .bg-white\/40,
+  .bg-stone-50,
+  .bg-stone-50\/70,
+  .bg-stone-50\/60,
+  .bg-stone-50\/50,
+  .bg-stone-100,
+  .bg-stone-200,
+  .bg-gray-50,
+  .bg-gray-50\/70,
+  .bg-gray-100,
+  .bg-gray-100\/50,
+  .bg-gray-200,
+  .bg-gray-200\/80,
+  .bg-amber-50,
+  .bg-amber-50\/90,
+  .bg-amber-50\/70,
+  .bg-amber-50\/60,
+  .bg-amber-100,
+  .bg-amber-100\/70,
+  .bg-amber-200,
+  .bg-emerald-50,
+  .bg-emerald-50\/70,
+  .bg-emerald-50\/40,
+  .bg-emerald-100,
+  .bg-emerald-100\/80,
+  .bg-green-50,
+  .bg-green-100,
+  .bg-teal-50\/70,
+  .bg-teal-100\/70,
+  .bg-blue-50,
+  .bg-sky-50,
+  .bg-sky-100,
+  .bg-purple-50,
+  .bg-purple-100,
+  .bg-pink-100
+) :is(h1, h2, h3, h4, h5, h6, .text-black, .text-gray-900, .text-gray-800, .text-gray-700, .text-stone-900, .text-stone-800, .text-stone-700) {
+  color: #111827;
+}
+
+.admin-dark-mode :is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/85,
+  .bg-white\/80,
+  .bg-white\/75,
+  .bg-white\/70,
+  .bg-white\/60,
+  .bg-white\/50,
+  .bg-white\/40,
+  .bg-stone-50,
+  .bg-stone-50\/70,
+  .bg-stone-50\/60,
+  .bg-stone-50\/50,
+  .bg-stone-100,
+  .bg-stone-200,
+  .bg-gray-50,
+  .bg-gray-50\/70,
+  .bg-gray-100,
+  .bg-gray-100\/50,
+  .bg-gray-200,
+  .bg-gray-200\/80,
+  .bg-amber-50,
+  .bg-amber-50\/90,
+  .bg-amber-50\/70,
+  .bg-amber-50\/60,
+  .bg-amber-100,
+  .bg-amber-100\/70,
+  .bg-amber-200,
+  .bg-emerald-50,
+  .bg-emerald-50\/70,
+  .bg-emerald-50\/40,
+  .bg-emerald-100,
+  .bg-emerald-100\/80,
+  .bg-green-50,
+  .bg-green-100,
+  .bg-teal-50\/70,
+  .bg-teal-100\/70,
+  .bg-blue-50,
+  .bg-sky-50,
+  .bg-sky-100,
+  .bg-purple-50,
+  .bg-purple-100,
+  .bg-pink-100
+) :is(.text-gray-600, .text-gray-500, .text-stone-600, .text-stone-500) {
+  color: #4b5563;
+}
+
+.admin-dark-mode :is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/85,
+  .bg-white\/80,
+  .bg-white\/75,
+  .bg-white\/70,
+  .bg-white\/60,
+  .bg-white\/50,
+  .bg-white\/40,
+  .bg-stone-50,
+  .bg-stone-50\/70,
+  .bg-stone-50\/60,
+  .bg-stone-50\/50,
+  .bg-stone-100,
+  .bg-stone-200,
+  .bg-gray-50,
+  .bg-gray-50\/70,
+  .bg-gray-100,
+  .bg-gray-100\/50
+) :is(.text-gray-400, .text-stone-400) {
+  color: #6b7280;
+}
+
+/* Inputs, textareas, and selects inside ANY light box — or directly styled with bg-white/bg-stone-50 — always stay crisp white with black text */
+.admin-dark-mode :is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/85,
+  .bg-white\/80,
+  .bg-white\/75,
+  .bg-white\/70,
+  .bg-white\/60,
+  .bg-white\/50,
+  .bg-white\/40,
+  .bg-stone-50,
+  .bg-stone-50\/70,
+  .bg-stone-50\/60,
+  .bg-stone-50\/50,
+  .bg-stone-100,
+  .bg-gray-50,
+  .bg-gray-50\/70,
+  .bg-gray-100,
+  .bg-gray-100\/50,
+  .bg-amber-50,
+  .bg-amber-50\/90,
+  .bg-amber-50\/70,
+  .bg-emerald-50,
+  .bg-emerald-50\/70
+) :is(input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select),
+.admin-dark-mode :is(input, textarea, select):is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/85, .bg-white\/80, .bg-white\/60, .bg-stone-50, .bg-stone-50\/50, .bg-gray-50) {
+  background-color: #ffffff;
+  border-color: #d6d3d1;
+  color: #111827;
+}
+
+.admin-dark-mode :is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/85,
+  .bg-white\/80,
+  .bg-white\/75,
+  .bg-white\/70,
+  .bg-white\/60,
+  .bg-white\/50,
+  .bg-white\/40,
+  .bg-stone-50,
+  .bg-stone-50\/70,
+  .bg-stone-50\/60,
+  .bg-stone-50\/50,
+  .bg-stone-100,
+  .bg-gray-50,
+  .bg-gray-50\/70,
+  .bg-gray-100
+) :is(input::placeholder, textarea::placeholder),
+.admin-dark-mode :is(input, textarea):is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/85, .bg-white\/80, .bg-white\/60, .bg-stone-50, .bg-stone-50\/50, .bg-gray-50)::placeholder {
+  color: #6b7280;
+}
+
+.admin-dark-mode :is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/85,
+  .bg-white\/80,
+  .bg-stone-50,
+  .bg-stone-50\/70,
+  .bg-stone-100,
+  .bg-gray-50,
+  .bg-gray-100
+) option {
+  background-color: #ffffff;
+  color: #111827;
+}
+
+/* Preserve crisp white text on intentional dark buttons & badges even when nested inside white cards */
+.admin-dark-mode :is(
+  .bg-black,
+  .bg-gray-900,
+  .bg-gray-800,
+  .bg-stone-900,
+  .bg-stone-950,
+  .bg-stone-800,
+  .bg-slate-800,
+  .bg-emerald-600,
+  .bg-emerald-700,
+  .bg-emerald-800,
+  .bg-green-600,
+  .bg-green-700,
+  .bg-teal-600,
+  .bg-red-600,
+  .bg-red-700,
+  .bg-rose-600,
+  .bg-amber-600,
+  .bg-amber-700,
+  .bg-amber-900,
+  .bg-purple-600
+),
+.admin-dark-mode :is(
+  .bg-black,
+  .bg-gray-900,
+  .bg-gray-800,
+  .bg-stone-900,
+  .bg-stone-950,
+  .bg-stone-800,
+  .bg-slate-800,
+  .bg-emerald-600,
+  .bg-emerald-700,
+  .bg-emerald-800,
+  .bg-green-600,
+  .bg-green-700,
+  .bg-teal-600,
+  .bg-red-600,
+  .bg-red-700,
+  .bg-rose-600,
+  .bg-amber-600,
+  .bg-amber-700,
+  .bg-amber-900,
+  .bg-purple-600
+) :is(span, p, h1, h2, h3, h4, h5, h6, strong, small) {
+  --text-color: #ffffff;
+  color: #ffffff;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: var(--text-color, #111827);
+}
+
+.font-script,
+.font-cursive,
+.font-great-vibes {
+  font-family: 'Great Vibes', cursive !important;
+}
+
+.font-playfair {
+  font-family: 'Playfair Display', Georgia, serif !important;
+}
+
+.font-lora {
+  font-family: 'Lora', Georgia, serif !important;
+}
+
+.force-dark-headings h1,
+.force-dark-headings h2,
+.force-dark-headings h3,
+.force-dark-headings h4,
+.force-dark-headings h5,
+.force-dark-headings h6 {
+  color: var(--modal-heading-color, var(--text-color, #000000));
+}
+
+/* Totem-only +65% modal enlargement (never applied to Mobile /order) */
+.totem-modal-enlarged {
+  --totem-zoom: 1.18;
+  zoom: var(--totem-zoom);
+  max-height: calc(92vh / var(--totem-zoom)) !important;
+  max-width: min(var(--totem-base-max-w, 42rem), calc(94vw / var(--totem-zoom))) !important;
+}
+
+@media (min-width: 640px) {
+  .totem-modal-enlarged {
+    --totem-zoom: 1.38;
+  }
+}
+
+@media (min-width: 900px) {
+  .totem-modal-enlarged {
+    --totem-zoom: 1.65;
+  }
+}
