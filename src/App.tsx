@@ -305,9 +305,9 @@ export default function App() {
       root.setProperty('--price-color', theme.price);
       root.setProperty('--details-color', theme.details);
 
-      // Sync html/body background so mobile safe areas and overscroll never flash white
+      // Sync html background so mobile safe areas and overscroll never flash white (keep body transparent so fixed background image always shows)
       document.documentElement.style.backgroundColor = theme.surfaceBg;
-      document.body.style.backgroundColor = theme.surfaceBg;
+      document.body.style.backgroundColor = 'transparent';
 
       // Sync mobile browser top status bar & bottom navigation bar to the configured Button Color
       const mobileBarColor = theme.buttonBg;
@@ -413,8 +413,8 @@ export default function App() {
       <div className="fixed inset-0 z-[120] bg-black/85 backdrop-blur-xl flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl border border-stone-200 space-y-5 text-center">
           <div
-            className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-white shadow-lg"
-            style={{ backgroundColor: theme.primary }}
+            className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center shadow-lg"
+            style={{ backgroundColor: theme.buttonBg, color: theme.buttonContrast }}
           >
             <Lock size={30} />
           </div>
@@ -446,8 +446,8 @@ export default function App() {
           <button
             type="button"
             onClick={handleEnterTotemFullscreen}
-            className="w-full py-3.5 rounded-2xl font-black text-sm text-white shadow-lg flex items-center justify-center gap-2 cursor-pointer hover:brightness-110"
-            style={{ backgroundColor: theme.primary }}
+            className="w-full py-3.5 rounded-2xl font-black text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer hover:brightness-110"
+            style={{ backgroundColor: theme.buttonBg, color: theme.buttonContrast }}
           >
             <Maximize2 size={16} />
             <span>Voltar para Tela Cheia</span>
@@ -475,27 +475,49 @@ export default function App() {
   if (route === 'cashier') {
     return (
       <ErrorBoundary>
-        <Toaster position="top-center" richColors />
-        <CashierView
-          settings={settings}
-          displayProfile={activeCashierProfile}
-          initialUnlocked={adminUnlockedFromSecret}
-          onExitToKiosk={() => navigateTo('kiosk', false)}
-          onOpenAdmin={() => navigateTo('admin', true)}
-          onOpenKDS={() => navigateTo('kds', true)}
-        />
-        {renderFullscreenExitLockModal()}
+        <div className="relative isolate min-h-screen w-full overflow-x-clip">
+          <Toaster position="top-center" richColors />
+          {theme.isDark && (
+            <>
+              <div
+                className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat scale-[1.01] pointer-events-none"
+                style={{
+                  backgroundImage: `url("${settings?.backgroundImage || 'https://i.ibb.co/X0vYy7L/cakes.png'}")`,
+                }}
+              />
+              <div
+                className="fixed inset-0 z-[1] pointer-events-none transition-all duration-500"
+                style={{
+                  background: theme.overlayVignette,
+                  backdropFilter: theme.overlayBlur,
+                  WebkitBackdropFilter: theme.overlayBlur,
+                }}
+              />
+            </>
+          )}
+          <div className="relative z-[2] min-h-screen">
+            <CashierView
+              settings={settings}
+              displayProfile={activeCashierProfile}
+              initialUnlocked={adminUnlockedFromSecret}
+              onExitToKiosk={() => navigateTo('kiosk', false)}
+              onOpenAdmin={() => navigateTo('admin', true)}
+              onOpenKDS={() => navigateTo('kds', true)}
+            />
+          </div>
+          {renderFullscreenExitLockModal()}
+        </div>
       </ErrorBoundary>
     );
   }
 
   return (
     <ErrorBoundary>
-      <div className="relative min-h-screen w-full overflow-x-clip">
+      <div className="relative isolate min-h-screen w-full overflow-x-clip">
         <Toaster position="top-center" richColors />
         {/* Background Image */}
         <div
-          className="fixed inset-0 z-[-2] bg-cover bg-center bg-no-repeat scale-[1.01]"
+          className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat scale-[1.01] pointer-events-none"
           style={{
             backgroundImage: `url("${settings?.backgroundImage || 'https://i.ibb.co/X0vYy7L/cakes.png'}")`,
           }}
@@ -503,7 +525,7 @@ export default function App() {
 
         {/* Glass / Atmospheric Vignette Overlay */}
         <div
-          className="fixed inset-0 z-[-1] pointer-events-none transition-all duration-500"
+          className="fixed inset-0 z-[1] pointer-events-none transition-all duration-500"
           style={{
             background: theme.isDark ? theme.overlayVignette : theme.glassOverlay,
             backdropFilter: theme.overlayBlur,
@@ -512,7 +534,7 @@ export default function App() {
         />
 
         {/* Content */}
-        <div className="relative z-0 flex flex-col min-h-screen">
+        <div className="relative z-[2] flex flex-col min-h-screen">
           {route === 'admin' ? (
             <Admin
               settings={settings}

@@ -139,12 +139,12 @@ export function getBrandTheme(settings?: Partial<Settings>): BrandTheme {
 
   const glassOverlay = glassRaw.startsWith('rgba(')
     ? glassRaw
-    : toRgba(glassRgb, isDark ? 0.32 : 0.36);
+    : toRgba(glassRgb, isDark ? 0.22 : 0.24);
 
-  // Luxury dark espresso vignette preserves rich wood/café textures sharply while grounding readability
+  // Subtle espresso vignette lets custom background photos (coffee beans, dark wood) shine clearly while grounding readability
   const overlayVignette =
-    'radial-gradient(ellipse at center, rgba(10, 8, 7, 0.16) 0%, rgba(10, 8, 7, 0.56) 100%)';
-  const overlayBlur = isDark ? 'blur(1.5px)' : 'blur(4px)';
+    'radial-gradient(ellipse at center, rgba(10, 8, 7, 0.10) 0%, rgba(10, 8, 7, 0.36) 100%)';
+  const overlayBlur = isDark ? 'blur(0.5px)' : 'blur(2.5px)';
 
   return {
     isDark,
@@ -156,8 +156,8 @@ export function getBrandTheme(settings?: Partial<Settings>): BrandTheme {
     primaryTint08: toRgba(primaryRgb, isDark ? 0.18 : 0.08),
     primaryTint12: toRgba(primaryRgb, isDark ? 0.24 : 0.12),
     primaryTint18: toRgba(primaryRgb, isDark ? 0.32 : 0.18),
-    primaryBorder: isDark ? 'rgba(255, 245, 230, 0.14)' : toRgba(primaryRgb, 0.16),
-    primaryBorderStrong: isDark ? 'rgba(255, 245, 230, 0.28)' : toRgba(primaryRgb, 0.36),
+    primaryBorder: isDark ? 'rgba(255, 245, 230, 0.16)' : toRgba(primaryRgb, 0.16),
+    primaryBorderStrong: isDark ? 'rgba(255, 245, 230, 0.30)' : toRgba(primaryRgb, 0.36),
     cardBorder: isDark ? 'rgba(255, 245, 230, 0.29)' : toRgba(primaryRgb, 0.31),
     cardBorderHover: isDark ? 'rgba(255, 245, 230, 0.44)' : toRgba(primaryRgb, 0.46),
     primaryShadow: isDark ? 'rgba(0, 0, 0, 0.55)' : toRgba(primaryRgb, 0.14),
@@ -166,12 +166,12 @@ export function getBrandTheme(settings?: Partial<Settings>): BrandTheme {
     glassOverlay,
     overlayVignette,
     overlayBlur,
-    cardBg: toRgba(glassRgb, isDark ? 0.66 : 0.84),
+    cardBg: toRgba(glassRgb, isDark ? 0.52 : 0.74),
     cardBgSolid: rgbToHex(glassRgb),
-    headerBg: toRgba(glassRgb, isDark ? 0.74 : 0.9),
-    modalBg: toRgba(modalSurfaceRgb, isDark ? 0.92 : 0.96),
+    headerBg: toRgba(glassRgb, isDark ? 0.60 : 0.82),
+    modalBg: toRgba(modalSurfaceRgb, isDark ? 0.90 : 0.95),
     surfaceBg: isDark ? '#0e0b0a' : rgbToHex(tintedSurfaceRgb),
-    pillBg: toRgba(glassRgb, isDark ? 0.72 : 0.86),
+    pillBg: toRgba(glassRgb, isDark ? 0.58 : 0.78),
 
     text,
     textMuted: toRgba(textRgb, isDark ? 0.76 : 0.68),

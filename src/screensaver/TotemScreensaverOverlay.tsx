@@ -179,8 +179,12 @@ export const TotemScreensaverOverlay: React.FC<TotemScreensaverOverlayProps> = (
             <motion.div
               animate={{ scale: [1, 1.04, 1] }}
               transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }}
-              className="px-7 py-3.5 rounded-full shadow-2xl border border-white/25 text-white font-serif font-black text-base sm:text-lg tracking-wide"
-              style={{ backgroundColor: theme.primary }}
+              className="px-7 py-3.5 rounded-full shadow-2xl border font-serif font-black text-base sm:text-lg tracking-wide"
+              style={{
+                backgroundColor: theme.buttonBg,
+                color: theme.buttonContrast,
+                borderColor: 'rgba(255, 255, 255, 0.28)',
+              }}
             >
               {tapPrompt}
             </motion.div>

@@ -488,8 +488,10 @@ export const CashierView: React.FC<CashierViewProps> = ({
   const [modalQty, setModalQty] = useState(1);
 
   const theme = getBrandTheme(settings);
-  const primaryColor = theme.primary;
-  const primaryContrast = getContrastText(primaryColor);
+  const isDark = theme.isDark;
+  const primaryColor = theme.buttonBg;
+  const primaryContrast = theme.buttonContrast;
+  const priceColor = isDark ? theme.price : theme.primary;
   const currency = settings.currency || 'USD';
   const taxRate = typeof settings.salesTaxRate === 'number' && !isNaN(settings.salesTaxRate) ? settings.salesTaxRate : 7.75;
   const zoomStyle = getDisplayZoomStyle(displayProfile || null);
@@ -807,39 +809,52 @@ export const CashierView: React.FC<CashierViewProps> = ({
     }
   };
 
-  const renderLanguageSwitcher = (darkBg?: boolean) => (
-    <div
-      className={`flex items-center gap-0.5 p-1 rounded-xl border ${
-        darkBg ? 'bg-stone-100 border-stone-200' : 'bg-stone-100 border-stone-200'
-      }`}
-    >
-      <Globe size={13} className="text-stone-500 ml-1 mr-0.5 hidden sm:block" />
-      {(['en', 'es', 'pt'] as const).map((lang) => {
-        const active = cashierLang === lang;
-        return (
-          <button
-            key={lang}
-            type="button"
-            onClick={() => setCashierLang(lang)}
-            className="px-2 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer"
-            style={
-              active
-                ? { backgroundColor: primaryColor, color: primaryContrast }
-                : { color: '#57534E' }
-            }
-          >
-            {lang.toUpperCase()}
-          </button>
-        );
-      })}
-    </div>
-  );
+  const renderLanguageSwitcher = (darkBg?: boolean) => {
+    const useDark = darkBg ?? isDark;
+    return (
+      <div
+        className={`flex items-center gap-0.5 p-1 rounded-xl border ${
+          useDark ? 'bg-white/10 border-white/20' : 'bg-stone-100 border-stone-200'
+        }`}
+      >
+        <Globe size={13} className={`${useDark ? 'text-white/70' : 'text-stone-500'} ml-1 mr-0.5 hidden sm:block`} />
+        {(['en', 'es', 'pt'] as const).map((lang) => {
+          const active = cashierLang === lang;
+          return (
+            <button
+              key={lang}
+              type="button"
+              onClick={() => setCashierLang(lang)}
+              className="px-2 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer"
+              style={
+                active
+                  ? { backgroundColor: primaryColor, color: primaryContrast }
+                  : { color: useDark ? 'rgba(255, 255, 255, 0.78)' : '#57534E' }
+              }
+            >
+              {lang.toUpperCase()}
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
 
   // Password gate when visiting /cashier directly
   if (!isUnlocked) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-stone-950/90" style={zoomStyle}>
-        <div className="w-full max-w-sm rounded-3xl bg-white p-7 shadow-2xl border border-stone-200 space-y-5">
+      <div
+        className={`min-h-screen flex items-center justify-center p-4 ${
+          isDark ? 'bg-black/55 backdrop-blur-sm' : 'bg-stone-950/90'
+        }`}
+        style={zoomStyle}
+      >
+        <div
+          className={`w-full max-w-sm rounded-3xl p-7 shadow-2xl border space-y-5 backdrop-blur-xl ${
+            isDark ? 'text-white' : 'bg-white border-stone-200'
+          }`}
+          style={isDark ? { backgroundColor: theme.modalBg, borderColor: theme.cardBorder } : undefined}
+        >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3">
               <div
@@ -849,8 +864,13 @@ export const CashierView: React.FC<CashierViewProps> = ({
                 <Lock size={22} />
               </div>
               <div>
-                <h1 className="font-serif font-black text-xl text-stone-900">{t.lockTitle}</h1>
-                <p className="text-xs text-stone-500">{t.lockDesc}</p>
+                <h1
+                  className={`font-serif font-black text-xl ${isDark ? 'text-white' : 'text-stone-900'}`}
+                  style={isDark ? { color: theme.brandText } : undefined}
+                >
+                  {t.lockTitle}
+                </h1>
+                <p className={`text-xs ${isDark ? 'text-white/70' : 'text-stone-500'}`}>{t.lockDesc}</p>
               </div>
             </div>
           </div>
@@ -860,7 +880,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
               type="button"
               onClick={handleToggleFullscreen}
               title={t.fullscreenTitle}
-              className="px-3 py-1.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-700 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-all"
+              className={`px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+                isDark
+                  ? 'border-white/20 bg-white/10 hover:bg-white/20 text-white'
+                  : 'border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-700'
+              }`}
             >
               {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
               <span>{isFullscreen ? t.exitFullscreenBtn : t.fullscreenBtn}</span>
@@ -875,7 +899,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
               value={passwordInput}
               onChange={(e) => setPasswordInput(e.target.value)}
               placeholder={t.lockPlaceholder}
-              className="w-full px-4 py-3 rounded-2xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900/20"
+              className={`w-full px-4 py-3 rounded-2xl border text-sm focus:outline-none focus:ring-2 ${
+                isDark
+                  ? 'bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:ring-white/25'
+                  : 'border-stone-300 bg-white text-stone-900 focus:ring-stone-900/20'
+              }`}
             />
             <button
               type="submit"
@@ -889,7 +917,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
           <button
             type="button"
             onClick={onExitToKiosk}
-            className="w-full py-2.5 rounded-xl text-xs font-bold text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition-colors cursor-pointer"
+            className={`w-full py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              isDark
+                ? 'text-white/70 hover:text-white hover:bg-white/10'
+                : 'text-stone-500 hover:text-stone-800 hover:bg-stone-100'
+            }`}
           >
             {t.backToKiosk}
           </button>
@@ -899,9 +931,19 @@ export const CashierView: React.FC<CashierViewProps> = ({
   }
 
   return (
-    <div className="min-h-screen bg-stone-100 text-stone-900 flex flex-col" style={zoomStyle}>
+    <div
+      className={`min-h-screen flex flex-col ${
+        isDark ? 'bg-transparent' : 'bg-stone-100 text-stone-900'
+      }`}
+      style={{ ...zoomStyle, ...(isDark ? { color: theme.text } : {}) }}
+    >
       {/* Top Cashier Header */}
-      <header className="sticky top-0 z-30 bg-white border-b border-stone-200 px-4 py-3 shadow-2xs">
+      <header
+        className={`sticky top-0 z-30 border-b px-4 py-3 shadow-2xs ${
+          isDark ? 'backdrop-blur-md' : 'bg-white border-stone-200'
+        }`}
+        style={isDark ? { backgroundColor: theme.headerBg, borderColor: theme.primaryBorder } : undefined}
+      >
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {settings.logo && (
@@ -914,7 +956,12 @@ export const CashierView: React.FC<CashierViewProps> = ({
             )}
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-serif font-black text-lg sm:text-xl leading-none text-stone-900">
+                <h1
+                  className={`font-serif font-black text-lg sm:text-xl leading-none ${
+                    isDark ? '' : 'text-stone-900'
+                  }`}
+                  style={isDark ? { color: theme.brandText } : undefined}
+                >
                   {settings.brandName || 'Easy kioski Black'}
                 </h1>
                 <span
@@ -924,25 +971,41 @@ export const CashierView: React.FC<CashierViewProps> = ({
                   {t.badgePos}
                 </span>
               </div>
-              <p className="text-[11px] text-stone-500 font-medium mt-0.5">{t.subtitle}</p>
+              <p
+                className={`text-[11px] font-medium mt-0.5 ${isDark ? '' : 'text-stone-500'}`}
+                style={isDark ? { color: theme.textMuted } : undefined}
+              >
+                {t.subtitle}
+              </p>
             </div>
           </div>
 
           {/* Search Input */}
           <div className="relative flex-1 min-w-[200px] max-w-md">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
+            <Search
+              size={16}
+              className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${
+                isDark ? 'text-white/60' : 'text-stone-400'
+              }`}
+            />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="w-full pl-10 pr-8 py-2 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-stone-900/15"
+              className={`w-full pl-10 pr-8 py-2 rounded-xl border text-sm focus:outline-none focus:ring-2 ${
+                isDark
+                  ? 'border-white/20 bg-white/10 focus:bg-white/15 text-white placeholder:text-white/55 focus:ring-white/20'
+                  : 'border-stone-300 bg-stone-50 focus:bg-white text-stone-900 focus:ring-stone-900/15'
+              }`}
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 cursor-pointer"
+                className={`absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer ${
+                  isDark ? 'text-white/60 hover:text-white' : 'text-stone-400 hover:text-stone-700'
+                }`}
               >
                 <X size={15} />
               </button>
@@ -957,7 +1020,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
               type="button"
               onClick={handleToggleFullscreen}
               title={t.fullscreenTitle}
-              className="px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
+              className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 ${
+                isDark
+                  ? 'border-white/20 bg-white/10 hover:bg-white/20 text-white'
+                  : 'border-stone-300 bg-white hover:bg-stone-50 text-stone-800'
+              }`}
             >
               {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
               <span className="hidden sm:inline">
@@ -968,7 +1035,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
             <button
               type="button"
               onClick={onOpenKDS}
-              className="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer border transition-all ${
+                isDark
+                  ? 'bg-black/50 hover:bg-black/70 border-white/20 text-white'
+                  : 'bg-stone-900 hover:bg-stone-800 border-stone-900 text-white'
+              }`}
             >
               <ChefHat size={15} />
               <span className="hidden sm:inline">{t.kitchenBtn}</span>
@@ -976,7 +1047,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
             <button
               type="button"
               onClick={onOpenAdmin}
-              className="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer border transition-all ${
+                isDark
+                  ? 'bg-white/12 hover:bg-white/20 border-white/20 text-white'
+                  : 'bg-stone-200 hover:bg-stone-300 border-stone-200 text-stone-900'
+              }`}
             >
               <SettingsIcon size={15} />
               <span className="hidden sm:inline">{t.adminBtn}</span>
@@ -984,7 +1059,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
             <button
               type="button"
               onClick={onExitToKiosk}
-              className="px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+                isDark
+                  ? 'border-white/20 bg-white/10 hover:bg-white/20 text-white'
+                  : 'border-stone-300 bg-white hover:bg-stone-50 text-stone-700'
+              }`}
             >
               <Monitor size={15} />
               <span className="hidden sm:inline">{t.totemBtn}</span>
@@ -1006,11 +1085,13 @@ export const CashierView: React.FC<CashierViewProps> = ({
             <button
               type="button"
               onClick={() => setSelectedCategoryId('all')}
-              className="px-4 py-2 rounded-xl text-xs font-black whitespace-nowrap transition-all cursor-pointer border shrink-0"
+              className="px-4 py-2 rounded-xl text-xs font-black whitespace-nowrap transition-all cursor-pointer border shrink-0 backdrop-blur-md"
               style={
                 selectedCategoryId === 'all'
                   ? { backgroundColor: primaryColor, color: primaryContrast, borderColor: primaryColor }
-                  : { backgroundColor: '#FFFFFF', color: '#292524', borderColor: '#D6D3D1' }
+                  : isDark
+                    ? { backgroundColor: theme.pillBg, color: theme.text, borderColor: theme.cardBorder }
+                    : { backgroundColor: '#FFFFFF', color: '#292524', borderColor: '#D6D3D1' }
               }
             >
               {t.allCategory} ({products.length})
@@ -1022,11 +1103,13 @@ export const CashierView: React.FC<CashierViewProps> = ({
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategoryId(cat.id)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer border shrink-0"
+                  className="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer border shrink-0 backdrop-blur-md"
                   style={
                     active
                       ? { backgroundColor: primaryColor, color: primaryContrast, borderColor: primaryColor }
-                      : { backgroundColor: '#FFFFFF', color: '#292524', borderColor: '#D6D3D1' }
+                      : isDark
+                        ? { backgroundColor: theme.pillBg, color: theme.text, borderColor: theme.cardBorder }
+                        : { backgroundColor: '#FFFFFF', color: '#292524', borderColor: '#D6D3D1' }
                   }
                 >
                   {getLocalizedCategoryTitle(cat, cashierLang)}
@@ -1038,10 +1121,19 @@ export const CashierView: React.FC<CashierViewProps> = ({
           {/* Product Grid */}
           {loadingCatalog ? (
             <div className="flex-1 flex items-center justify-center py-20">
-              <Loader2 size={32} className="animate-spin text-stone-400" />
+              <Loader2 size={32} className={`animate-spin ${isDark ? 'text-white/70' : 'text-stone-400'}`} />
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="p-10 rounded-2xl bg-white border border-stone-200 text-center text-stone-500 text-sm font-medium">
+            <div
+              className={`p-10 rounded-2xl border text-center text-sm font-medium backdrop-blur-md ${
+                isDark ? '' : 'bg-white border-stone-200 text-stone-500'
+              }`}
+              style={
+                isDark
+                  ? { backgroundColor: theme.cardBg, borderColor: theme.cardBorder, color: theme.textMuted }
+                  : undefined
+              }
+            >
               {t.emptyFilter}
             </div>
           ) : (
@@ -1061,9 +1153,26 @@ export const CashierView: React.FC<CashierViewProps> = ({
                     key={product.id}
                     type="button"
                     onClick={() => handleProductClick(product)}
-                    className="group relative text-left rounded-2xl bg-white border border-stone-200 hover:border-stone-400 shadow-2xs hover:shadow-md transition-all p-2.5 flex flex-col gap-2 cursor-pointer active:scale-[0.98]"
+                    className={`group relative text-left rounded-2xl border transition-all p-2.5 flex flex-col gap-2 cursor-pointer active:scale-[0.98] ${
+                      isDark
+                        ? 'backdrop-blur-md hover:brightness-110'
+                        : 'bg-white border-stone-200 hover:border-stone-400 shadow-2xs hover:shadow-md'
+                    }`}
+                    style={
+                      isDark
+                        ? {
+                            backgroundColor: theme.cardBg,
+                            borderColor: theme.cardBorder,
+                            boxShadow: '0 8px 26px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 245, 230, 0.10)',
+                          }
+                        : undefined
+                    }
                   >
-                    <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-stone-100">
+                    <div
+                      className={`relative w-full aspect-square rounded-xl overflow-hidden ${
+                        isDark ? 'bg-black/30' : 'bg-stone-100'
+                      }`}
+                    >
                       {product.image ? (
                         <img
                           src={product.image}
@@ -1071,7 +1180,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-stone-300">
+                        <div
+                          className={`w-full h-full flex items-center justify-center ${
+                            isDark ? 'text-white/30' : 'text-stone-300'
+                          }`}
+                        >
                           <ShoppingBag size={28} />
                         </div>
                       )}
@@ -1093,16 +1206,21 @@ export const CashierView: React.FC<CashierViewProps> = ({
                     </div>
 
                     <div className="flex-1 flex flex-col justify-between gap-1 px-0.5">
-                      <p className="font-serif font-bold text-sm leading-snug text-stone-900 line-clamp-2">
+                      <p
+                        className={`font-serif font-bold text-sm leading-snug line-clamp-2 ${
+                          isDark ? '' : 'text-stone-900'
+                        }`}
+                        style={isDark ? { color: theme.text } : undefined}
+                      >
                         {localized.title}
                       </p>
                       <div className="flex items-center justify-between pt-1">
-                        <span className="font-black text-sm tabular-nums" style={{ color: primaryColor }}>
+                        <span className="font-black text-sm tabular-nums" style={{ color: priceColor }}>
                           {product.hasSizes && product.sizes?.length ? t.fromPrefix : ''}
                           {formatMoney(displayPrice, currency)}
                         </span>
                         <span
-                          className="w-7 h-7 rounded-full flex items-center justify-center text-white shrink-0"
+                          className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 shadow-sm"
                           style={{ backgroundColor: primaryColor, color: primaryContrast }}
                         >
                           <Plus size={15} />
@@ -1122,20 +1240,44 @@ export const CashierView: React.FC<CashierViewProps> = ({
             mobilePanel === 'menu' ? 'hidden lg:block' : 'block'
           }`}
         >
-          <div className="lg:sticky lg:top-[76px] rounded-3xl bg-white border border-stone-200 shadow-sm overflow-hidden flex flex-col lg:max-h-[calc(100vh-92px)]">
+          <div
+            className={`lg:sticky lg:top-[76px] rounded-3xl border shadow-sm overflow-hidden flex flex-col lg:max-h-[calc(100vh-92px)] ${
+              isDark ? 'backdrop-blur-md' : 'bg-white border-stone-200'
+            }`}
+            style={
+              isDark
+                ? {
+                    backgroundColor: theme.cardBg,
+                    borderColor: theme.cardBorder,
+                    boxShadow: '0 14px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 245, 230, 0.10)',
+                  }
+                : undefined
+            }
+          >
             {/* Ticket Header */}
-            <div className="px-4 py-3.5 border-b border-stone-200 flex items-center justify-between gap-2 bg-stone-50">
+            <div
+              className={`px-4 py-3.5 border-b flex items-center justify-between gap-2 ${
+                isDark ? 'bg-black/25 border-white/15' : 'border-stone-200 bg-stone-50'
+              }`}
+            >
               <div className="flex items-center gap-2 min-w-0">
                 <button
                   type="button"
                   onClick={() => setMobilePanel('menu')}
-                  className="lg:hidden px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 text-stone-800 text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0 active:scale-95"
+                  className={`lg:hidden px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0 active:scale-95 ${
+                    isDark
+                      ? 'bg-white/10 border-white/20 text-white'
+                      : 'bg-white border-stone-300 text-stone-800'
+                  }`}
                 >
                   <ArrowLeft size={14} />
                   <span>{t.backToMenuBtn}</span>
                 </button>
-                <ShoppingBag size={18} style={{ color: primaryColor }} className="shrink-0" />
-                <h2 className="font-serif font-black text-base text-stone-900 truncate">
+                <ShoppingBag size={18} style={{ color: priceColor }} className="shrink-0" />
+                <h2
+                  className={`font-serif font-black text-base truncate ${isDark ? '' : 'text-stone-900'}`}
+                  style={isDark ? { color: theme.brandText } : undefined}
+                >
                   {t.currentOrder} ({cart.reduce((s, i) => s + i.quantity, 0)})
                 </h2>
               </div>
@@ -1146,7 +1288,9 @@ export const CashierView: React.FC<CashierViewProps> = ({
                     setCart([]);
                     setMobilePanel('menu');
                   }}
-                  className="text-[11px] font-bold text-red-600 hover:text-red-700 cursor-pointer flex items-center gap-1 shrink-0"
+                  className={`text-[11px] font-bold cursor-pointer flex items-center gap-1 shrink-0 ${
+                    isDark ? 'text-rose-400 hover:text-rose-300' : 'text-red-600 hover:text-red-700'
+                  }`}
                 >
                   <Trash2 size={13} /> {t.clearBtn}
                 </button>
@@ -1155,14 +1299,23 @@ export const CashierView: React.FC<CashierViewProps> = ({
 
             {/* Last Order Success Banner */}
             {lastCreatedOrder && cart.length === 0 && (
-              <div className="m-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
+              <div
+                className={`m-4 p-4 rounded-2xl border space-y-3 ${
+                  isDark
+                    ? 'bg-emerald-950/75 border-emerald-500/35 text-emerald-50'
+                    : 'bg-emerald-50 border-emerald-200'
+                }`}
+              >
                 <div className="flex items-start gap-2.5">
-                  <CheckCircle2 size={22} className="text-emerald-600 shrink-0 mt-0.5" />
+                  <CheckCircle2
+                    size={22}
+                    className={`${isDark ? 'text-emerald-400' : 'text-emerald-600'} shrink-0 mt-0.5`}
+                  />
                   <div>
-                    <p className="font-black text-sm text-emerald-950">
+                    <p className={`font-black text-sm ${isDark ? 'text-emerald-100' : 'text-emerald-950'}`}>
                       {t.orderRegistered(lastCreatedOrder.orderNumber || '')}
                     </p>
-                    <p className="text-xs text-emerald-800">
+                    <p className={`text-xs ${isDark ? 'text-emerald-200/85' : 'text-emerald-800'}`}>
                       {lastCreatedOrder.customerName} · {formatMoney(lastCreatedOrder.total, currency)}
                     </p>
                   </div>
@@ -1172,7 +1325,7 @@ export const CashierView: React.FC<CashierViewProps> = ({
                     type="button"
                     disabled={isPrinting}
                     onClick={handlePrintLastOrder}
-                    className="flex-1 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     {isPrinting ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />}
                     {t.printTicket}
@@ -1180,7 +1333,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setLastCreatedOrder(null)}
-                    className="py-2 px-3 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-xs font-bold cursor-pointer"
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold cursor-pointer ${
+                      isDark
+                        ? 'bg-white/10 border-white/20 text-white hover:bg-white/20'
+                        : 'bg-white border-emerald-300 text-emerald-900'
+                    }`}
                   >
                     {t.close}
                   </button>
@@ -1191,8 +1348,10 @@ export const CashierView: React.FC<CashierViewProps> = ({
             {/* Scrollable Items + Checkout Form */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {cart.length === 0 ? (
-                <div className="py-10 text-center text-stone-400 space-y-2">
-                  <ShoppingBag size={36} className="mx-auto opacity-40" />
+                <div
+                  className={`py-10 text-center space-y-2 ${isDark ? 'text-white/55' : 'text-stone-400'}`}
+                >
+                  <ShoppingBag size={36} className="mx-auto opacity-45" />
                   <p className="text-sm font-semibold">{t.emptyCartHint}</p>
                 </div>
               ) : (
@@ -1204,53 +1363,67 @@ export const CashierView: React.FC<CashierViewProps> = ({
                     return (
                       <div
                         key={item.id}
-                        className="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-1.5"
+                        className={`p-3 rounded-2xl border space-y-1.5 ${
+                          isDark ? 'bg-white/8 border-white/15' : 'bg-stone-50 border-stone-200'
+                        }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="font-bold text-sm text-stone-900 leading-tight">
+                            <p
+                              className={`font-bold text-sm leading-tight ${
+                                isDark ? 'text-white' : 'text-stone-900'
+                              }`}
+                            >
                               {localizedProd?.title || prod?.title || 'Item'}
                             </p>
                             {item.selectedSize && (
-                              <p className="text-[11px] font-semibold text-stone-600">
+                              <p className={`text-[11px] font-semibold ${isDark ? 'text-white/75' : 'text-stone-600'}`}>
                                 {t.sizeLabel}: {item.selectedSize.name}
                               </p>
                             )}
                             {item.sandwichOptions?.fillings?.length ? (
-                              <p className="text-[11px] text-stone-600">
+                              <p className={`text-[11px] ${isDark ? 'text-white/75' : 'text-stone-600'}`}>
                                 {t.fillingsLabel}: {item.sandwichOptions.fillings.join(', ')}
                               </p>
                             ) : null}
                             {item.mealOptions?.sides?.length ? (
-                              <p className="text-[11px] text-stone-600">
+                              <p className={`text-[11px] ${isDark ? 'text-white/75' : 'text-stone-600'}`}>
                                 {t.extrasLabel}: {item.mealOptions.sides.map((s) => getLocalizedSideName(s, cashierLang)).join(', ')}
                               </p>
                             ) : null}
                             {item.mealOptions?.removals?.length ? (
-                              <p className="text-[11px] text-red-600">
+                              <p className={`text-[11px] ${isDark ? 'text-rose-300' : 'text-red-600'}`}>
                                 {t.withoutLabel}: {item.mealOptions.removals.join(', ')}
                               </p>
                             ) : null}
                             {item.observation && (
-                              <p className="text-[11px] italic text-stone-500">
+                              <p className={`text-[11px] italic ${isDark ? 'text-white/60' : 'text-stone-500'}`}>
                                 {t.obsLabel}: {item.observation}
                               </p>
                             )}
                           </div>
-                          <span className="font-black text-sm tabular-nums text-stone-900 shrink-0">
+                          <span
+                            className={`font-black text-sm tabular-nums shrink-0 ${
+                              isDark ? 'text-white' : 'text-stone-900'
+                            }`}
+                          >
                             {formatMoney(unitPrice * item.quantity, currency)}
                           </span>
                         </div>
 
                         <div className="flex items-center justify-between pt-1">
-                          <span className="text-[11px] text-stone-500">
+                          <span className={`text-[11px] ${isDark ? 'text-white/60' : 'text-stone-500'}`}>
                             {formatMoney(unitPrice, currency)} {t.eachLabel}
                           </span>
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => updateCartQuantity(item.id, -1)}
-                              className="w-7 h-7 rounded-lg bg-white border border-stone-300 flex items-center justify-center hover:bg-stone-100 cursor-pointer"
+                              className={`w-7 h-7 rounded-lg border flex items-center justify-center cursor-pointer ${
+                                isDark
+                                  ? 'bg-white/10 border-white/20 text-white hover:bg-white/20'
+                                  : 'bg-white border-stone-300 hover:bg-stone-100'
+                              }`}
                             >
                               <Minus size={13} />
                             </button>
@@ -1260,7 +1433,7 @@ export const CashierView: React.FC<CashierViewProps> = ({
                             <button
                               type="button"
                               onClick={() => updateCartQuantity(item.id, 1)}
-                              className="w-7 h-7 rounded-lg text-white flex items-center justify-center cursor-pointer"
+                              className="w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
                               style={{ backgroundColor: primaryColor, color: primaryContrast }}
                             >
                               <Plus size={13} />
@@ -1275,7 +1448,7 @@ export const CashierView: React.FC<CashierViewProps> = ({
 
               {/* Customer, Modality & Payment Controls */}
               {cart.length > 0 && (
-                <div className="space-y-3 pt-2 border-t border-stone-200">
+                <div className={`space-y-3 pt-2 border-t ${isDark ? 'border-white/15' : 'border-stone-200'}`}>
                   {/* Dine-In / Takeout */}
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -1285,7 +1458,9 @@ export const CashierView: React.FC<CashierViewProps> = ({
                       style={
                         orderType === 'dine_in'
                           ? { backgroundColor: primaryColor, color: primaryContrast, borderColor: primaryColor }
-                          : { backgroundColor: '#FFFFFF', color: '#44403C', borderColor: '#D6D3D1' }
+                          : isDark
+                            ? { backgroundColor: 'rgba(255, 255, 255, 0.08)', color: theme.text, borderColor: 'rgba(255, 245, 230, 0.2)' }
+                            : { backgroundColor: '#FFFFFF', color: '#44403C', borderColor: '#D6D3D1' }
                       }
                     >
                       <UtensilsCrossed size={14} /> {t.dineIn}
@@ -1297,7 +1472,9 @@ export const CashierView: React.FC<CashierViewProps> = ({
                       style={
                         orderType === 'takeout'
                           ? { backgroundColor: primaryColor, color: primaryContrast, borderColor: primaryColor }
-                          : { backgroundColor: '#FFFFFF', color: '#44403C', borderColor: '#D6D3D1' }
+                          : isDark
+                            ? { backgroundColor: 'rgba(255, 255, 255, 0.08)', color: theme.text, borderColor: 'rgba(255, 245, 230, 0.2)' }
+                            : { backgroundColor: '#FFFFFF', color: '#44403C', borderColor: '#D6D3D1' }
                       }
                     >
                       <ShoppingBag size={14} /> {t.takeout}
@@ -1311,14 +1488,22 @@ export const CashierView: React.FC<CashierViewProps> = ({
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder={t.customerPlaceholder}
-                      className="col-span-2 px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-stone-900/15"
+                      className={`col-span-2 px-3 py-2 rounded-xl border text-xs font-medium focus:outline-none focus:ring-2 ${
+                        isDark
+                          ? 'bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:ring-white/20'
+                          : 'border-stone-300 bg-white text-stone-900 focus:ring-stone-900/15'
+                      }`}
                     />
                     <input
                       type="text"
                       value={tableOrPager}
                       onChange={(e) => setTableOrPager(e.target.value)}
                       placeholder={t.tablePlaceholder}
-                      className="px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-stone-900/15"
+                      className={`px-3 py-2 rounded-xl border text-xs font-medium focus:outline-none focus:ring-2 ${
+                        isDark
+                          ? 'bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:ring-white/20'
+                          : 'border-stone-300 bg-white text-stone-900 focus:ring-stone-900/15'
+                      }`}
                     />
                   </div>
 
@@ -1327,12 +1512,20 @@ export const CashierView: React.FC<CashierViewProps> = ({
                     value={orderObservation}
                     onChange={(e) => setOrderObservation(e.target.value)}
                     placeholder={t.orderNotePlaceholder}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-stone-900/15"
+                    className={`w-full px-3 py-2 rounded-xl border text-xs font-medium focus:outline-none focus:ring-2 ${
+                      isDark
+                        ? 'bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:ring-white/20'
+                        : 'border-stone-300 bg-white text-stone-900 focus:ring-stone-900/15'
+                    }`}
                   />
 
                   {/* Payment Method */}
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase tracking-wider text-stone-500">
+                    <label
+                      className={`text-[10px] font-black uppercase tracking-wider ${
+                        isDark ? 'text-white/70' : 'text-stone-500'
+                      }`}
+                    >
                       {t.paymentMethodLabel}
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1356,8 +1549,12 @@ export const CashierView: React.FC<CashierViewProps> = ({
                             className="py-2 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-all"
                             style={
                               active
-                                ? { backgroundColor: '#1C1917', color: '#FFFFFF', borderColor: '#1C1917' }
-                                : { backgroundColor: '#FAFAF9', color: '#44403C', borderColor: '#D6D3D1' }
+                                ? isDark
+                                  ? { backgroundColor: primaryColor, color: primaryContrast, borderColor: primaryColor }
+                                  : { backgroundColor: '#1C1917', color: '#FFFFFF', borderColor: '#1C1917' }
+                                : isDark
+                                  ? { backgroundColor: 'rgba(255, 255, 255, 0.08)', color: theme.text, borderColor: 'rgba(255, 245, 230, 0.2)' }
+                                  : { backgroundColor: '#FAFAF9', color: '#44403C', borderColor: '#D6D3D1' }
                             }
                           >
                             <Icon size={12} /> {label}
@@ -1369,9 +1566,17 @@ export const CashierView: React.FC<CashierViewProps> = ({
 
                   {/* Cash Change Calculator */}
                   {paymentMethod === 'cash' && (
-                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+                    <div
+                      className={`p-3 rounded-xl border space-y-2 ${
+                        isDark ? 'bg-amber-950/50 border-amber-400/30' : 'bg-amber-50 border-amber-200'
+                      }`}
+                    >
                       <div className="flex items-center justify-between gap-2">
-                        <label className="text-[11px] font-bold text-amber-950">{t.cashReceivedLabel}</label>
+                        <label
+                          className={`text-[11px] font-bold ${isDark ? 'text-amber-100' : 'text-amber-950'}`}
+                        >
+                          {t.cashReceivedLabel}
+                        </label>
                         <input
                           type="number"
                           step="0.01"
@@ -1379,13 +1584,27 @@ export const CashierView: React.FC<CashierViewProps> = ({
                           value={cashReceivedInput}
                           onChange={(e) => setCashReceivedInput(e.target.value)}
                           placeholder={grandTotal.toFixed(2)}
-                          className="w-28 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-right text-sm font-black tabular-nums"
+                          className={`w-28 px-2.5 py-1.5 rounded-lg border text-right text-sm font-black tabular-nums ${
+                            isDark
+                              ? 'border-amber-400/40 bg-black/40 text-white placeholder:text-white/50'
+                              : 'border-amber-300 bg-white text-stone-900'
+                          }`}
                         />
                       </div>
                       {cashReceivedNum > 0 && (
                         <div className="flex items-center justify-between text-xs font-black">
-                          <span className="text-amber-900">{t.changeDueLabel}</span>
-                          <span className={cashReceivedNum >= grandTotal ? 'text-emerald-700' : 'text-red-600'}>
+                          <span className={isDark ? 'text-amber-200' : 'text-amber-900'}>{t.changeDueLabel}</span>
+                          <span
+                            className={
+                              cashReceivedNum >= grandTotal
+                                ? isDark
+                                  ? 'text-emerald-300'
+                                  : 'text-emerald-700'
+                                : isDark
+                                  ? 'text-rose-300'
+                                  : 'text-red-600'
+                            }
+                          >
                             {cashReceivedNum >= grandTotal
                               ? formatMoney(changeDue, currency)
                               : `${t.missingPrefix} ${formatMoney(grandTotal - cashReceivedNum, currency)}`}
@@ -1396,13 +1615,21 @@ export const CashierView: React.FC<CashierViewProps> = ({
                   )}
 
                   {/* Mark as Paid toggle */}
-                  <label className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 cursor-pointer">
-                    <span className="text-xs font-bold text-emerald-950">{t.markAsPaidLabel}</span>
+                  <label
+                    className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer ${
+                      isDark
+                        ? 'bg-emerald-950/45 border-emerald-400/30'
+                        : 'bg-emerald-50/70 border-emerald-200'
+                    }`}
+                  >
+                    <span className={`text-xs font-bold ${isDark ? 'text-emerald-100' : 'text-emerald-950'}`}>
+                      {t.markAsPaidLabel}
+                    </span>
                     <input
                       type="checkbox"
                       checked={markAsPaid}
                       onChange={(e) => setMarkAsPaid(e.target.checked)}
-                      className="w-4 h-4 accent-emerald-700 cursor-pointer"
+                      className="w-4 h-4 accent-emerald-600 cursor-pointer"
                     />
                   </label>
                 </div>
@@ -1410,23 +1637,31 @@ export const CashierView: React.FC<CashierViewProps> = ({
             </div>
 
             {/* Ticket Footer Totals + Finalize CTA */}
-            <div className="p-4 border-t border-stone-200 bg-stone-50 space-y-3">
+            <div
+              className={`p-4 border-t space-y-3 ${
+                isDark ? 'border-white/15 bg-black/30' : 'border-stone-200 bg-stone-50'
+              }`}
+            >
               <div className="space-y-1 text-xs">
-                <div className="flex justify-between text-stone-600">
+                <div className={`flex justify-between ${isDark ? 'text-white/75' : 'text-stone-600'}`}>
                   <span>{t.subtotal}</span>
                   <span className="font-bold tabular-nums">{formatMoney(subtotal, currency)}</span>
                 </div>
                 {taxRate > 0 && (
-                  <div className="flex justify-between text-stone-600">
+                  <div className={`flex justify-between ${isDark ? 'text-white/75' : 'text-stone-600'}`}>
                     <span>
                       {t.taxLabel} ({taxRate}%)
                     </span>
                     <span className="font-bold tabular-nums">{formatMoney(taxAmount, currency)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-lg font-serif font-black text-stone-900 pt-1 border-t border-stone-200">
+                <div
+                  className={`flex justify-between text-lg font-serif font-black pt-1 border-t ${
+                    isDark ? 'text-white border-white/15' : 'text-stone-900 border-stone-200'
+                  }`}
+                >
                   <span>{t.total}</span>
-                  <span className="tabular-nums" style={{ color: primaryColor }}>
+                  <span className="tabular-nums" style={{ color: priceColor }}>
                     {formatMoney(grandTotal, currency)}
                   </span>
                 </div>
@@ -1435,7 +1670,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
               <button
                 type="button"
                 onClick={() => setMobilePanel('menu')}
-                className="lg:hidden w-full py-2.5 rounded-2xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99]"
+                className={`lg:hidden w-full py-2.5 rounded-2xl border font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99] ${
+                  isDark
+                    ? 'border-white/20 bg-white/10 hover:bg-white/15 text-white'
+                    : 'border-stone-300 bg-white hover:bg-stone-50 text-stone-800'
+                }`}
               >
                 <ArrowLeft size={15} />
                 <span>{t.addMoreItemsBtn}</span>
@@ -1517,25 +1756,39 @@ export const CashierView: React.FC<CashierViewProps> = ({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setCustomizingProduct(null)}
-                className="absolute inset-0 bg-black/55 backdrop-blur-xs"
+                className="absolute inset-0 bg-black/65 backdrop-blur-sm"
               />
               <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: 12 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 12 }}
-                className="relative w-full max-w-lg max-h-[90vh] bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col"
+                className={`relative w-full max-w-lg max-h-[90vh] rounded-3xl shadow-2xl border overflow-hidden flex flex-col backdrop-blur-xl ${
+                  isDark ? 'text-white' : 'bg-white border-stone-200'
+                }`}
+                style={isDark ? { backgroundColor: theme.modalBg, borderColor: theme.cardBorder } : undefined}
               >
-                <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+                <div
+                  className={`px-5 py-4 border-b flex items-center justify-between ${
+                    isDark ? 'border-white/15' : 'border-stone-200'
+                  }`}
+                >
                   <div>
-                    <h3 className="font-serif font-black text-lg text-stone-900">
+                    <h3
+                      className={`font-serif font-black text-lg ${isDark ? 'text-white' : 'text-stone-900'}`}
+                      style={isDark ? { color: theme.brandText } : undefined}
+                    >
                       {localizedCustom.title}
                     </h3>
-                    <p className="text-xs text-stone-500">{t.selectOptionsHint}</p>
+                    <p className={`text-xs ${isDark ? 'text-white/65' : 'text-stone-500'}`}>
+                      {t.selectOptionsHint}
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setCustomizingProduct(null)}
-                    className="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center cursor-pointer"
+                    className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer ${
+                      isDark ? 'bg-white/10 hover:bg-white/20 text-white' : 'bg-stone-100 hover:bg-stone-200'
+                    }`}
                   >
                     <X size={18} />
                   </button>
@@ -1545,7 +1798,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
                   {/* Sizes */}
                   {customizingProduct.hasSizes && customizingProduct.sizes && customizingProduct.sizes.length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-xs font-black uppercase tracking-wider text-stone-700">
+                      <p
+                        className={`text-xs font-black uppercase tracking-wider ${
+                          isDark ? 'text-white/80' : 'text-stone-700'
+                        }`}
+                      >
                         {t.sizeVariationTitle}
                       </p>
                       <div className="grid grid-cols-2 gap-2">
@@ -1564,7 +1821,9 @@ export const CashierView: React.FC<CashierViewProps> = ({
                               style={
                                 selected
                                   ? { backgroundColor: primaryColor, color: primaryContrast, borderColor: primaryColor }
-                                  : { backgroundColor: '#FAFAF9', color: '#1C1917', borderColor: '#D6D3D1' }
+                                  : isDark
+                                    ? { backgroundColor: 'rgba(255, 255, 255, 0.08)', color: theme.text, borderColor: 'rgba(255, 245, 230, 0.2)' }
+                                    : { backgroundColor: '#FAFAF9', color: '#1C1917', borderColor: '#D6D3D1' }
                               }
                             >
                               <span className="text-xs font-bold">{sz.name}</span>
@@ -1582,10 +1841,14 @@ export const CashierView: React.FC<CashierViewProps> = ({
                   {customizingProduct.isCustomSandwich && fillingsList.length > 0 && (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <p className="text-xs font-black uppercase tracking-wider text-stone-700">
+                        <p
+                          className={`text-xs font-black uppercase tracking-wider ${
+                            isDark ? 'text-white/80' : 'text-stone-700'
+                          }`}
+                        >
                           {t.fillingsTitle} {customizingProduct.fillingsRequired !== false ? '*' : ''}
                         </p>
-                        <span className="text-[11px] font-bold text-stone-500">
+                        <span className={`text-[11px] font-bold ${isDark ? 'text-white/65' : 'text-stone-500'}`}>
                           {modalFillings.length} / {maxFillings}
                         </span>
                       </div>
@@ -1613,7 +1876,9 @@ export const CashierView: React.FC<CashierViewProps> = ({
                               style={
                                 selected
                                   ? { backgroundColor: primaryColor, color: primaryContrast, borderColor: primaryColor }
-                                  : { backgroundColor: '#FFFFFF', color: '#1C1917', borderColor: '#D6D3D1' }
+                                  : isDark
+                                    ? { backgroundColor: 'rgba(255, 255, 255, 0.08)', color: theme.text, borderColor: 'rgba(255, 245, 230, 0.2)' }
+                                    : { backgroundColor: '#FFFFFF', color: '#1C1917', borderColor: '#D6D3D1' }
                               }
                             >
                               {filling}
@@ -1627,7 +1892,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
                   {/* Sides / Extras */}
                   {customizingProduct.isMeal && allowedSidesList.length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-xs font-black uppercase tracking-wider text-stone-700">
+                      <p
+                        className={`text-xs font-black uppercase tracking-wider ${
+                          isDark ? 'text-white/80' : 'text-stone-700'
+                        }`}
+                      >
                         {t.sidesExtrasTitle}
                       </p>
                       <div className="space-y-1.5">
@@ -1636,13 +1905,15 @@ export const CashierView: React.FC<CashierViewProps> = ({
                           return (
                             <div
                               key={side.id}
-                              className="p-2.5 rounded-xl border border-stone-200 flex items-center justify-between"
+                              className={`p-2.5 rounded-xl border flex items-center justify-between ${
+                                isDark ? 'border-white/15 bg-white/5' : 'border-stone-200'
+                              }`}
                             >
                               <div>
-                                <p className="text-xs font-bold text-stone-900">
+                                <p className={`text-xs font-bold ${isDark ? 'text-white' : 'text-stone-900'}`}>
                                   {getLocalizedSideName(side, cashierLang)}
                                 </p>
-                                <p className="text-[11px] text-stone-500">
+                                <p className={`text-[11px] ${isDark ? 'text-white/65' : 'text-stone-500'}`}>
                                   {side.price > 0 ? `+ ${formatMoney(side.price, currency)}` : t.freeLabel}
                                 </p>
                               </div>
@@ -1655,7 +1926,9 @@ export const CashierView: React.FC<CashierViewProps> = ({
                                       setModalSides((prev) => prev.filter((_, i) => i !== idx));
                                     }
                                   }}
-                                  className="w-7 h-7 rounded-full border border-stone-300 flex items-center justify-center cursor-pointer"
+                                  className={`w-7 h-7 rounded-full border flex items-center justify-center cursor-pointer ${
+                                    isDark ? 'border-white/25 text-white hover:bg-white/15' : 'border-stone-300'
+                                  }`}
                                 >
                                   <Minus size={13} />
                                 </button>
@@ -1663,7 +1936,7 @@ export const CashierView: React.FC<CashierViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setModalSides((prev) => [...prev, side])}
-                                  className="w-7 h-7 rounded-full text-white flex items-center justify-center cursor-pointer"
+                                  className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer"
                                   style={{ backgroundColor: primaryColor, color: primaryContrast }}
                                 >
                                   <Plus size={13} />
@@ -1679,7 +1952,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
                   {/* Ingredient Removals */}
                   {customizingProduct.isMeal && ingredientsList.length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-xs font-black uppercase tracking-wider text-stone-700">
+                      <p
+                        className={`text-xs font-black uppercase tracking-wider ${
+                          isDark ? 'text-white/80' : 'text-stone-700'
+                        }`}
+                      >
                         {t.removeIngredientsTitle}
                       </p>
                       <div className="flex flex-wrap gap-2">
@@ -1698,7 +1975,9 @@ export const CashierView: React.FC<CashierViewProps> = ({
                               style={
                                 removed
                                   ? { backgroundColor: '#DC2626', color: '#FFFFFF', borderColor: '#DC2626' }
-                                  : { backgroundColor: '#FAFAF9', color: '#44403C', borderColor: '#D6D3D1' }
+                                  : isDark
+                                    ? { backgroundColor: 'rgba(255, 255, 255, 0.08)', color: theme.text, borderColor: 'rgba(255, 245, 230, 0.2)' }
+                                    : { backgroundColor: '#FAFAF9', color: '#44403C', borderColor: '#D6D3D1' }
                               }
                             >
                               {removed ? `${t.removePrefix} ${ing}` : ing}
@@ -1711,7 +1990,11 @@ export const CashierView: React.FC<CashierViewProps> = ({
 
                   {/* Item Observation */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-black uppercase tracking-wider text-stone-700">
+                    <label
+                      className={`text-xs font-black uppercase tracking-wider ${
+                        isDark ? 'text-white/80' : 'text-stone-700'
+                      }`}
+                    >
                       {t.itemNoteTitle}
                     </label>
                     <input
@@ -1719,17 +2002,31 @@ export const CashierView: React.FC<CashierViewProps> = ({
                       value={modalObs}
                       onChange={(e) => setModalObs(e.target.value)}
                       placeholder={t.itemNotePlaceholder}
-                      className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-xs"
+                      className={`w-full px-3 py-2.5 rounded-xl border text-xs ${
+                        isDark
+                          ? 'bg-white/10 border-white/20 text-white placeholder:text-white/50'
+                          : 'border-stone-300 bg-white text-stone-900'
+                      }`}
                     />
                   </div>
                 </div>
 
-                <div className="p-4 border-t border-stone-200 bg-stone-50 flex items-center gap-3">
-                  <div className="flex items-center gap-2 bg-white border border-stone-300 rounded-xl px-2 py-1.5">
+                <div
+                  className={`p-4 border-t flex items-center gap-3 ${
+                    isDark ? 'border-white/15 bg-black/30' : 'border-stone-200 bg-stone-50'
+                  }`}
+                >
+                  <div
+                    className={`flex items-center gap-2 border rounded-xl px-2 py-1.5 ${
+                      isDark ? 'bg-white/10 border-white/20 text-white' : 'bg-white border-stone-300'
+                    }`}
+                  >
                     <button
                       type="button"
                       onClick={() => setModalQty((q) => Math.max(1, q - 1))}
-                      className="w-7 h-7 rounded-lg hover:bg-stone-100 flex items-center justify-center cursor-pointer"
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer ${
+                        isDark ? 'hover:bg-white/15' : 'hover:bg-stone-100'
+                      }`}
                     >
                       <Minus size={14} />
                     </button>
@@ -1737,7 +2034,9 @@ export const CashierView: React.FC<CashierViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setModalQty((q) => q + 1)}
-                      className="w-7 h-7 rounded-lg hover:bg-stone-100 flex items-center justify-center cursor-pointer"
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer ${
+                        isDark ? 'hover:bg-white/15' : 'hover:bg-stone-100'
+                      }`}
                     >
                       <Plus size={14} />
                     </button>
