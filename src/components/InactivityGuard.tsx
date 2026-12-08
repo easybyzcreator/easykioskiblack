@@ -22,7 +22,7 @@ export const InactivityGuard: React.FC<InactivityGuardProps> = ({
   enabled,
   timeoutSeconds = 45,
   countdownSeconds = 10,
-  primaryColor = '#601a4f',
+  primaryColor = '#865d39',
   buttonColor,
   glassColor = '#ffffff',
   textColor = '#000000',

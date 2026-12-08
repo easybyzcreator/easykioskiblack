@@ -86,10 +86,12 @@ export const AnimatedProductCard: React.FC<AnimatedProductCardProps> = ({
       style={{
         perspective: 1200,
         backgroundColor: theme.cardBg,
-        borderColor: isHovered ? theme.primaryBorderStrong : theme.primaryBorder,
+        borderColor: isHovered ? theme.cardBorderHover : theme.cardBorder,
         boxShadow: isHovered
           ? `0 20px 44px ${theme.primaryShadow}`
-          : '0 4px 24px rgba(0, 0, 0, 0.04)',
+          : theme.isDark
+            ? '0 8px 26px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 245, 230, 0.10)'
+            : '0 4px 24px rgba(0, 0, 0, 0.05)',
       }}
     >
       {/* Featured Product Photo — Borderless 3D Floating Motion with Soft Rounded Corners */}

@@ -77,6 +77,8 @@ export interface BrandTheme {
   primaryTint18: string;
   primaryBorder: string;
   primaryBorderStrong: string;
+  cardBorder: string;
+  cardBorderHover: string;
   primaryShadow: string;
 
   glassRaw: string;
@@ -156,6 +158,8 @@ export function getBrandTheme(settings?: Partial<Settings>): BrandTheme {
     primaryTint18: toRgba(primaryRgb, isDark ? 0.32 : 0.18),
     primaryBorder: isDark ? 'rgba(255, 245, 230, 0.14)' : toRgba(primaryRgb, 0.16),
     primaryBorderStrong: isDark ? 'rgba(255, 245, 230, 0.28)' : toRgba(primaryRgb, 0.36),
+    cardBorder: isDark ? 'rgba(255, 245, 230, 0.29)' : toRgba(primaryRgb, 0.31),
+    cardBorderHover: isDark ? 'rgba(255, 245, 230, 0.44)' : toRgba(primaryRgb, 0.46),
     primaryShadow: isDark ? 'rgba(0, 0, 0, 0.55)' : toRgba(primaryRgb, 0.14),
 
     glassRaw,

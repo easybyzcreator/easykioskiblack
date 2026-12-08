@@ -63,7 +63,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
                 window.location.href = '/';
               }}
               className="w-full py-3 px-6 text-white font-bold rounded-xl shadow-md hover:opacity-90 transition-all cursor-pointer"
-              style={{ backgroundColor: 'var(--primary-color, #601a4f)' }}
+              style={{ backgroundColor: 'var(--button-color, var(--primary-color, #865d39))' }}
             >
               Return to Start
             </button>
@@ -295,6 +295,7 @@ export default function App() {
       }
       const root = document.documentElement.style;
       root.setProperty('--primary-color', theme.primary);
+      root.setProperty('--button-color', theme.buttonBg);
       root.setProperty('--primary-border', theme.primaryBorder);
       root.setProperty('--glass-color', theme.cardBg);
       root.setProperty('--surface-color', theme.surfaceBg);
@@ -304,15 +305,64 @@ export default function App() {
       root.setProperty('--price-color', theme.price);
       root.setProperty('--details-color', theme.details);
 
-      const themeColorMeta = document.getElementById('theme-color');
+      // Sync html/body background so mobile safe areas and overscroll never flash white
+      document.documentElement.style.backgroundColor = theme.surfaceBg;
+      document.body.style.backgroundColor = theme.surfaceBg;
+
+      // Sync mobile browser top status bar & bottom navigation bar to the configured Button Color
+      const mobileBarColor = theme.buttonBg;
+      const themeColorMeta = document.getElementById('theme-color') || document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
-        themeColorMeta.setAttribute('content', theme.primary);
+        themeColorMeta.setAttribute('content', mobileBarColor);
       }
+
+      const appleStatusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      if (appleStatusMeta) {
+        appleStatusMeta.setAttribute('content', theme.isDark ? 'black-translucent' : 'default');
+      }
+
+      // Dynamically update the Web App Manifest theme_color so Android Chrome / Samsung Internet
+      // bottom bar and installed PWA chrome always match the brand's button color (never purple)
+      const manifestLink = document.getElementById('manifest-link') as HTMLLinkElement | null;
+      let blobUrl: string | null = null;
+      if (manifestLink && typeof window !== 'undefined') {
+        const origin = window.location.origin;
+        const brandTitle = settings.brandName || 'Easy kioski Black';
+        const dynamicManifest = {
+          id: '/order',
+          name: brandTitle,
+          short_name: brandTitle,
+          description: `${brandTitle} — Self-Service Kiosk & Mobile Pickup`,
+          start_url: `${origin}/order`,
+          scope: `${origin}/`,
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: theme.surfaceBg,
+          theme_color: mobileBarColor,
+          icons: [
+            { src: `${origin}/icon-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: `${origin}/icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: `${origin}/icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            { src: `${origin}/pwa-easy-kioski.webp`, sizes: '512x512', type: 'image/webp', purpose: 'any' },
+          ],
+        };
+        const blob = new Blob([JSON.stringify(dynamicManifest)], { type: 'application/manifest+json' });
+        blobUrl = URL.createObjectURL(blob);
+        manifestLink.setAttribute('href', blobUrl);
+      }
+
+      return () => {
+        if (blobUrl) {
+          URL.revokeObjectURL(blobUrl);
+        }
+      };
     }
   }, [
     route,
     settings?.brandName,
+    theme.isDark,
     theme.primary,
+    theme.buttonBg,
     theme.primaryBorder,
     theme.cardBg,
     theme.surfaceBg,

@@ -6606,7 +6606,7 @@ export default function Admin({
                           setTimeout(() => setCopiedMobileLink(false), 2000);
                         }}
                         className="w-full sm:w-auto px-5 py-3 rounded-xl font-bold transition-all uppercase tracking-wider text-xs active:scale-95 text-center cursor-pointer border border-black/10 hover:bg-black/5 whitespace-nowrap"
-                        style={{ color: settings?.primaryColor || '#601a4f' }}
+                        style={{ color: settings?.primaryColor || '#865d39' }}
                       >
                         {copiedMobileLink ? 'COPIADO!' : 'COPIAR LINK'}
                       </button>
