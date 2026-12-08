@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { formatMoney, KioskLanguage } from '../utils/kioskI18n';
 import { getDisplayZoomStyle } from '../utils/displayProfiles';
+import { getContrastText } from '../utils/orderUtils';
 import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'sonner';
 
@@ -555,6 +556,8 @@ export const KDSView: React.FC<KDSViewProps> = ({
   };
 
   const primaryColor = settings.primaryColor || '#865d39';
+  const buttonColor = settings.buttonColor?.trim() || primaryColor;
+  const buttonContrast = getContrastText(buttonColor);
   const zoomStyle = getDisplayZoomStyle(displayProfile || null);
 
   const gridColsClass = useMemo(() => {
@@ -585,8 +588,8 @@ export const KDSView: React.FC<KDSViewProps> = ({
       <header className="sticky top-0 z-30 bg-[#1B1917]/95 backdrop-blur-xl border-b border-white/10 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
           <div
-            className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-md"
-            style={{ backgroundColor: primaryColor }}
+            className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-md"
+            style={{ backgroundColor: buttonColor, color: buttonContrast }}
           >
             <ChefHat size={22} />
           </div>
@@ -666,9 +669,9 @@ export const KDSView: React.FC<KDSViewProps> = ({
                   type="button"
                   onClick={() => setKdsLang(lang)}
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer ${
-                    active ? 'text-white shadow-sm' : 'text-stone-400 hover:text-white'
+                    active ? 'shadow-sm' : 'text-stone-400 hover:text-white'
                   }`}
-                  style={active ? { backgroundColor: primaryColor } : undefined}
+                  style={active ? { backgroundColor: buttonColor, color: buttonContrast } : undefined}
                 >
                   {lang.toUpperCase()}
                 </button>
@@ -875,7 +878,7 @@ export const KDSView: React.FC<KDSViewProps> = ({
                               <div className="flex items-start gap-2.5 text-lg font-bold leading-snug text-white">
                                 <span
                                   className="px-2 py-0.5 rounded-lg text-sm font-black tabular-nums shrink-0 mt-0.5"
-                                  style={{ backgroundColor: primaryColor, color: '#ffffff' }}
+                                  style={{ backgroundColor: buttonColor, color: buttonContrast }}
                                 >
                                   {item.quantity}x
                                 </span>
@@ -1116,7 +1119,7 @@ export const KDSView: React.FC<KDSViewProps> = ({
                               <div className="flex items-start gap-2.5 text-lg font-bold leading-snug text-white">
                                 <span
                                   className="px-2 py-0.5 rounded-lg text-sm font-black tabular-nums shrink-0 mt-0.5"
-                                  style={{ backgroundColor: primaryColor, color: '#ffffff' }}
+                                  style={{ backgroundColor: buttonColor, color: buttonContrast }}
                                 >
                                   {item.quantity}x
                                 </span>

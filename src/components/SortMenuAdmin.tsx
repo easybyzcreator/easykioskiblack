@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
 import { toast } from 'sonner';
 import { getCurrencySymbol } from '../utils/countryUtils';
+import { getContrastText } from '../utils/orderUtils';
 
 interface SortMenuAdminProps {
   categories: Category[];
@@ -27,6 +28,9 @@ export const SortMenuAdmin: React.FC<SortMenuAdminProps> = ({
   onEditProduct
 }) => {
   const currencySymbol = getCurrencySymbol(settings?.currency || 'BRL');
+  const activeBtnColor = settings?.buttonColor?.trim() || settings?.primaryColor || '#36402c';
+  const activeBtnContrast = getContrastText(activeBtnColor);
+  const priceTextOnLight = activeBtnContrast === '#ffffff' ? activeBtnColor : '#1c1917';
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(() => {
     return categories[0]?.id || '';
   });
@@ -232,16 +236,22 @@ export const SortMenuAdmin: React.FC<SortMenuAdminProps> = ({
                       : "bg-white hover:bg-gray-50 text-gray-700 border-gray-200"
                   )}
                   style={isSelected ? { 
-                    backgroundColor: settings?.primaryColor || '#36402c', 
-                    color: '#ffffff',
-                    borderColor: settings?.primaryColor || '#36402c' 
+                    backgroundColor: activeBtnColor, 
+                    color: activeBtnContrast,
+                    borderColor: activeBtnColor 
                   } : {}}
                 >
                   <span>{cat.title}</span>
-                  <span className={cn(
-                    "text-[10px] px-2 py-0.5 rounded-full font-extrabold",
-                    isSelected ? "bg-white/25 text-white" : "bg-gray-100 text-gray-600"
-                  )}>
+                  <span
+                    className={cn(
+                      "text-[10px] px-2 py-0.5 rounded-full font-extrabold",
+                      !isSelected && "bg-gray-100 text-gray-600"
+                    )}
+                    style={isSelected ? {
+                      backgroundColor: activeBtnContrast === '#ffffff' ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.12)',
+                      color: activeBtnContrast,
+                    } : undefined}
+                  >
                     {count} {count === 1 ? 'item' : 'itens'}
                   </span>
                 </button>
@@ -381,7 +391,7 @@ export const SortMenuAdmin: React.FC<SortMenuAdminProps> = ({
                           {product.description}
                         </p>
                       )}
-                      <p className="text-xs sm:text-sm font-extrabold text-black mt-1" style={{ color: settings?.primaryColor || '#865d39' }}>
+                      <p className="text-xs sm:text-sm font-extrabold mt-1" style={{ color: priceTextOnLight }}>
                         {currencySymbol} {((product.price || product.oldPrice || 0)).toFixed(2)}
                       </p>
                     </div>

@@ -249,8 +249,11 @@ export const OrdersCalendar: React.FC<OrdersCalendarProps> = ({
   const [editingPickupDateValue, setEditingPickupDateValue] = useState('');
   const [isSavingPickupDate, setIsSavingPickupDate] = useState(false);
 
-  // Helper format currency
+  // Helper format currency & button accent contrast (safe on white/light cards even when primaryColor is cream/white)
   const currencySymbol = getCurrencySymbol(settings?.currency);
+  const accentBtnColor = settings?.buttonColor?.trim() || settings?.primaryColor || '#865d39';
+  const accentBtnContrast = getContrastText(accentBtnColor);
+  const accentTextOnLight = accentBtnContrast === '#000000' ? '#78350f' : accentBtnColor;
   const formatCurrency = (val: number) => {
     if (settings?.currency === 'USD') {
       return `${currencySymbol} ${Number(val || 0).toFixed(2)}`;
@@ -526,14 +529,14 @@ export const OrdersCalendar: React.FC<OrdersCalendarProps> = ({
                 }}
                 className={`px-3.5 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
                   viewMode === 'today'
-                    ? 'text-white shadow-md font-extrabold'
+                    ? 'shadow-md font-extrabold'
                     : 'text-gray-700 hover:text-gray-900'
                 }`}
                 style={
                   viewMode === 'today'
                     ? {
-                        backgroundColor: settings?.primaryColor || '#865d39',
-                        color: getContrastText(settings?.primaryColor || '#865d39'),
+                        backgroundColor: accentBtnColor,
+                        color: accentBtnContrast,
                       }
                     : {}
                 }
@@ -702,9 +705,10 @@ export const OrdersCalendar: React.FC<OrdersCalendarProps> = ({
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span
-                                className="px-2.5 py-0.5 rounded-lg text-xs font-black tracking-wide text-white"
+                                className="px-2.5 py-0.5 rounded-lg text-xs font-black tracking-wide shadow-xs"
                                 style={{
-                                  backgroundColor: isDone ? '#059669' : (settings?.primaryColor || '#865d39'),
+                                  backgroundColor: isDone ? '#059669' : accentBtnColor,
+                                  color: isDone ? '#ffffff' : accentBtnContrast,
                                 }}
                               >
                                 {orderTag}
@@ -863,8 +867,11 @@ export const OrdersCalendar: React.FC<OrdersCalendarProps> = ({
                             </span>
                             {todayActive ? (
                               <span
-                                className="px-2.5 py-0.5 rounded-md text-white font-black text-xs shadow-sm"
-                                style={{ backgroundColor: settings?.primaryColor || '#865d39' }}
+                                className="px-2.5 py-0.5 rounded-md font-black text-xs shadow-sm"
+                                style={{
+                                  backgroundColor: accentBtnColor,
+                                  color: accentBtnContrast,
+                                }}
                               >
                                 {dayFormatted}
                               </span>
@@ -1004,8 +1011,8 @@ export const OrdersCalendar: React.FC<OrdersCalendarProps> = ({
                         {dayNames[i]}
                       </span>
                       <span 
-                        className={`text-xs font-black ${todayActive ? 'px-2 py-0.5 text-white rounded-md' : 'text-gray-800'}`}
-                        style={todayActive ? { backgroundColor: settings?.primaryColor || '#865d39' } : {}}
+                        className={`text-xs font-black ${todayActive ? 'px-2 py-0.5 rounded-md shadow-xs' : 'text-gray-800'}`}
+                        style={todayActive ? { backgroundColor: accentBtnColor, color: accentBtnContrast } : {}}
                       >
                         {dayFormatted}
                       </span>
@@ -1119,10 +1126,10 @@ export const OrdersCalendar: React.FC<OrdersCalendarProps> = ({
                       <span
                         className={`text-xs font-bold ${
                           todayActive
-                            ? 'w-6 h-6 rounded-full text-white flex items-center justify-center shadow-sm font-black'
+                            ? 'w-6 h-6 rounded-full flex items-center justify-center shadow-sm font-black'
                             : 'text-gray-700'
                         }`}
-                        style={todayActive ? { backgroundColor: settings?.primaryColor || '#865d39' } : {}}
+                        style={todayActive ? { backgroundColor: accentBtnColor, color: accentBtnContrast } : {}}
                       >
                         {d.getDate()}
                       </span>
@@ -1280,8 +1287,8 @@ export const OrdersCalendar: React.FC<OrdersCalendarProps> = ({
                               }
                               setIsEditingPickupDate(true);
                             }}
-                            className="text-[11px] font-bold hover:underline flex items-center gap-1 cursor-pointer"
-                            style={{ color: settings?.primaryColor || '#865d39' }}
+                            className="text-[11px] font-bold hover:underline flex items-center gap-1 cursor-pointer px-2 py-0.5 rounded-lg hover:bg-black/5 transition-colors shrink-0"
+                            style={{ color: accentTextOnLight }}
                           >
                             <Calendar size={13} /> Alterar Data
                           </button>
@@ -1349,10 +1356,10 @@ export const OrdersCalendar: React.FC<OrdersCalendarProps> = ({
                                   setIsSavingPickupDate(false);
                                 }
                               }}
-                              className="px-4 py-2 text-white font-bold text-xs rounded-xl transition-all cursor-pointer shadow-sm disabled:opacity-50"
+                              className="px-4 py-2 font-bold text-xs rounded-xl transition-all cursor-pointer shadow-sm disabled:opacity-50"
                               style={{ 
-                                backgroundColor: settings?.primaryColor || '#865d39',
-                                color: getContrastText(settings?.primaryColor || '#865d39')
+                                backgroundColor: accentBtnColor,
+                                color: accentBtnContrast
                               }}
                             >
                               {isSavingPickupDate ? 'Salvando...' : 'Salvar Data'}
@@ -1579,8 +1586,8 @@ export const OrdersCalendar: React.FC<OrdersCalendarProps> = ({
                       onClick={() => sendOrderToWhatsApp(selectedOrder, settings)}
                       className="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all cursor-pointer shadow-md active:scale-95"
                       style={{ 
-                        backgroundColor: settings?.primaryColor || '#424733',
-                        color: getContrastText(settings?.primaryColor || '#424733')
+                        backgroundColor: accentBtnColor,
+                        color: accentBtnContrast
                       }}
                       title="Reenviar resumo completo do pedido pelo WhatsApp"
                     >

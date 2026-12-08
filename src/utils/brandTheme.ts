@@ -91,6 +91,9 @@ export interface BrandTheme {
   modalBg: string;
   surfaceBg: string;
   pillBg: string;
+  inputBg: string;
+  inputBorder: string;
+  inputText: string;
 
   text: string;
   textMuted: string;
@@ -172,6 +175,9 @@ export function getBrandTheme(settings?: Partial<Settings>): BrandTheme {
     modalBg: toRgba(modalSurfaceRgb, isDark ? 0.90 : 0.95),
     surfaceBg: isDark ? '#0e0b0a' : rgbToHex(tintedSurfaceRgb),
     pillBg: toRgba(glassRgb, isDark ? 0.58 : 0.78),
+    inputBg: isDark ? 'rgba(255, 255, 255, 0.08)' : '#ffffff',
+    inputBorder: isDark ? 'rgba(255, 245, 230, 0.22)' : 'rgba(0, 0, 0, 0.14)',
+    inputText: isDark ? '#ffffff' : '#1c1917',
 
     text,
     textMuted: toRgba(textRgb, isDark ? 0.76 : 0.68),

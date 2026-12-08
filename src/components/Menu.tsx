@@ -2888,13 +2888,13 @@ export default function Menu({
 
                   {/* Custom Cake Options in Details Modal */}
                   {selectedProductForDetails.isCustomCake && (
-                    <div className="border-t border-gray-200/30 pt-6 space-y-6">
-                      <h4 className="text-sm font-black uppercase tracking-wider" style={{ color: settings.textColor || '#000000', opacity: 0.7 }}>Personalização do Bolo</h4>
+                    <div className="border-t pt-6 space-y-6" style={{ borderColor: theme.primaryBorder }}>
+                      <h4 className="text-sm font-black uppercase tracking-wider" style={{ color: theme.text }}>Personalização do Bolo</h4>
                       
                       {/* Size Selection */}
                       {cakeSizesList.length > 0 && (
                         <div className="space-y-3">
-                          <p className="text-xs font-bold" style={{ color: settings.textColor || '#000000', opacity: 0.7 }}>Tamanho / Fatias / Peso</p>
+                          <p className="text-xs font-bold" style={{ color: theme.textMuted }}>Tamanho / Fatias / Peso</p>
                           <div className="grid grid-cols-1 gap-2">
                             {cakeSizesList.map((sizeOpt, idx) => {
                               const isSelected = selectedCakeSize === sizeOpt;
@@ -2905,14 +2905,12 @@ export default function Menu({
                                   onClick={() => setSelectedCakeSize(sizeOpt)}
                                   className={cn(
                                     "p-3 rounded-xl border-2 transition-all flex justify-between items-center w-full text-left font-bold text-xs cursor-pointer",
-                                    isSelected 
-                                      ? "shadow-md scale-[1.01]" 
-                                      : "bg-white border-gray-200 hover:border-gray-300"
+                                    isSelected && "shadow-md scale-[1.01]"
                                   )}
                                   style={{ 
-                                    backgroundColor: isSelected ? (settings.primaryColor || '#865d39') : '#ffffff',
-                                    color: isSelected ? getContrastText(settings.primaryColor || '#865d39') : (settings.textColor || '#000000'),
-                                    borderColor: settings.primaryColor || '#865d39'
+                                    backgroundColor: isSelected ? theme.buttonBg : theme.cardBgSolid,
+                                    color: isSelected ? theme.buttonContrast : theme.text,
+                                    borderColor: isSelected ? theme.buttonBg : theme.cardBorder
                                   }}
                                 >
                                   <span>{sizeOpt}</span>
@@ -2927,7 +2925,7 @@ export default function Menu({
                       {/* Dough Selection */}
                       {cakeDoughsList.length > 0 && (
                         <div className="space-y-3">
-                          <p className="text-xs font-bold" style={{ color: settings.textColor || '#000000', opacity: 0.7 }}>Seleção de Massa</p>
+                          <p className="text-xs font-bold" style={{ color: theme.textMuted }}>Seleção de Massa</p>
                           <div className="grid grid-cols-2 gap-2">
                             {cakeDoughsList.map((doughOpt, idx) => {
                               const isSelected = selectedDough === doughOpt;
@@ -2938,14 +2936,12 @@ export default function Menu({
                                   onClick={() => setSelectedDough(doughOpt)}
                                   className={cn(
                                     "p-2.5 rounded-xl border-2 transition-all text-center text-xs font-bold w-full cursor-pointer",
-                                    isSelected 
-                                      ? "shadow-md" 
-                                      : "bg-white border-gray-200 hover:border-gray-300"
+                                    isSelected && "shadow-md"
                                   )}
                                   style={{ 
-                                    backgroundColor: isSelected ? (settings.primaryColor || '#865d39') : '#ffffff',
-                                    color: isSelected ? getContrastText(settings.primaryColor || '#865d39') : (settings.textColor || '#000000'),
-                                    borderColor: settings.primaryColor || '#865d39'
+                                    backgroundColor: isSelected ? theme.buttonBg : theme.cardBgSolid,
+                                    color: isSelected ? theme.buttonContrast : theme.text,
+                                    borderColor: isSelected ? theme.buttonBg : theme.cardBorder
                                   }}
                                 >
                                   {doughOpt}
@@ -2960,8 +2956,8 @@ export default function Menu({
                       {cakeFillingsList.length > 0 && (
                         <div className="space-y-3">
                           <div className="flex justify-between items-baseline">
-                            <p className="text-xs font-bold" style={{ color: settings.textColor || '#000000', opacity: 0.7 }}>Opções de Recheio</p>
-                            <span className="text-[10px] opacity-70 font-bold" style={{ color: settings.textColor || '#000000' }}>Escolha até {settings.cakeFillingsMax || 2}</span>
+                            <p className="text-xs font-bold" style={{ color: theme.textMuted }}>Opções de Recheio</p>
+                            <span className="text-[10px] font-bold" style={{ color: theme.textMuted }}>Escolha até {settings.cakeFillingsMax || 2}</span>
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {cakeFillingsList.map((fillingOpt, idx) => {
@@ -2984,14 +2980,12 @@ export default function Menu({
                                   }}
                                   className={cn(
                                     "p-2.5 rounded-xl border-2 transition-all flex items-center justify-between font-bold text-xs cursor-pointer",
-                                    isSelected 
-                                      ? "shadow-md" 
-                                      : "bg-white border-gray-200 hover:border-gray-300"
+                                    isSelected && "shadow-md"
                                   )}
                                   style={{ 
-                                    backgroundColor: isSelected ? (settings.primaryColor || '#865d39') : '#ffffff',
-                                    color: isSelected ? getContrastText(settings.primaryColor || '#865d39') : (settings.textColor || '#000000'),
-                                    borderColor: settings.primaryColor || '#865d39'
+                                    backgroundColor: isSelected ? theme.buttonBg : theme.cardBgSolid,
+                                    color: isSelected ? theme.buttonContrast : theme.text,
+                                    borderColor: isSelected ? theme.buttonBg : theme.cardBorder
                                   }}
                                 >
                                   <span>{fillingOpt}</span>
@@ -3006,7 +3000,7 @@ export default function Menu({
                       {/* Toppings Selection */}
                       {cakeToppingsList.length > 0 && (
                         <div className="space-y-3">
-                          <p className="text-xs font-bold" style={{ color: settings.textColor || '#000000', opacity: 0.7 }}>Seleção de Cobertura</p>
+                          <p className="text-xs font-bold" style={{ color: theme.textMuted }}>Seleção de Cobertura</p>
                           <div className="grid grid-cols-2 gap-2">
                             {cakeToppingsList.map((toppingOpt, idx) => {
                               const isSelected = selectedTopping === toppingOpt;
@@ -3017,14 +3011,12 @@ export default function Menu({
                                   onClick={() => setSelectedTopping(toppingOpt)}
                                   className={cn(
                                     "p-2.5 rounded-xl border-2 transition-all text-center text-xs font-bold w-full cursor-pointer",
-                                    isSelected 
-                                      ? "shadow-md" 
-                                      : "bg-white border-gray-200 hover:border-gray-300"
+                                    isSelected && "shadow-md"
                                   )}
                                   style={{ 
-                                    backgroundColor: isSelected ? (settings.primaryColor || '#865d39') : '#ffffff',
-                                    color: isSelected ? getContrastText(settings.primaryColor || '#865d39') : (settings.textColor || '#000000'),
-                                    borderColor: settings.primaryColor || '#865d39'
+                                    backgroundColor: isSelected ? theme.buttonBg : theme.cardBgSolid,
+                                    color: isSelected ? theme.buttonContrast : theme.text,
+                                    borderColor: isSelected ? theme.buttonBg : theme.cardBorder
                                   }}
                                 >
                                   {toppingOpt}
@@ -3038,7 +3030,7 @@ export default function Menu({
                       {/* Topper Selection */}
                       {cakeToppersList.length > 0 && (
                         <div className="space-y-3">
-                          <p className="text-xs font-bold" style={{ color: settings.textColor || '#000000', opacity: 0.7 }}>Topo de Bolo</p>
+                          <p className="text-xs font-bold" style={{ color: theme.textMuted }}>Topo de Bolo</p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {cakeToppersList.map((topperOpt, idx) => {
                               const isSelected = selectedTopper === topperOpt;
@@ -3049,14 +3041,12 @@ export default function Menu({
                                   onClick={() => setSelectedTopper(topperOpt)}
                                   className={cn(
                                     "p-2.5 rounded-xl border-2 transition-all text-center text-xs font-bold w-full cursor-pointer",
-                                    isSelected 
-                                      ? "shadow-md" 
-                                      : "bg-white border-gray-200 hover:border-gray-300"
+                                    isSelected && "shadow-md"
                                   )}
                                   style={{ 
-                                    backgroundColor: isSelected ? (settings.primaryColor || '#865d39') : '#ffffff',
-                                    color: isSelected ? getContrastText(settings.primaryColor || '#865d39') : (settings.textColor || '#000000'),
-                                    borderColor: settings.primaryColor || '#865d39'
+                                    backgroundColor: isSelected ? theme.buttonBg : theme.cardBgSolid,
+                                    color: isSelected ? theme.buttonContrast : theme.text,
+                                    borderColor: isSelected ? theme.buttonBg : theme.cardBorder
                                   }}
                                 >
                                   {topperOpt}
@@ -3078,21 +3068,19 @@ export default function Menu({
 
                           return (
                             <div className="space-y-3 pt-2">
-                              <p className="text-xs font-bold" style={{ color: settings.textColor || '#000000', opacity: 0.7 }}>Estilo do Bolo / Referência Visual</p>
+                              <p className="text-xs font-bold" style={{ color: theme.textMuted }}>Estilo do Bolo / Referência Visual</p>
                               <div className="w-full mb-2">
                                 <button
                                   type="button"
                                   onClick={() => setSelectedStyleNumber(null)}
                                   className={cn(
                                     "w-full py-2.5 rounded-xl font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2 border-2 cursor-pointer uppercase",
-                                    selectedStyleNumber === null
-                                      ? "shadow-md text-white border-transparent"
-                                      : "bg-white border-gray-200 hover:border-gray-300"
+                                    selectedStyleNumber === null && "shadow-md"
                                   )}
                                   style={{
-                                    backgroundColor: selectedStyleNumber === null ? (settings.primaryColor || '#865d39') : '#ffffff',
-                                    color: selectedStyleNumber === null ? getContrastText(settings.primaryColor || '#865d39') : (settings.textColor || '#000000'),
-                                    borderColor: settings.primaryColor || '#865d39'
+                                    backgroundColor: selectedStyleNumber === null ? theme.buttonBg : theme.cardBgSolid,
+                                    color: selectedStyleNumber === null ? theme.buttonContrast : theme.text,
+                                    borderColor: selectedStyleNumber === null ? theme.buttonBg : theme.cardBorder
                                   }}
                                 >
                                   {selectedStyleNumber === null ? <Check size={12} /> : <X size={12} />}
@@ -3110,10 +3098,13 @@ export default function Menu({
                                       type="button"
                                       onClick={() => setSelectedStyleNumber(idx + 1)}
                                       className={cn(
-                                        "relative aspect-square rounded-xl overflow-hidden border-2 transition-all bg-white p-0 text-left cursor-pointer",
-                                        isSelected ? "scale-[1.01]" : "border-gray-200 hover:border-gray-300"
+                                        "relative aspect-square rounded-xl overflow-hidden border-2 transition-all p-0 text-left cursor-pointer",
+                                        isSelected && "scale-[1.01]"
                                       )}
-                                      style={{ borderColor: isSelected ? (settings.primaryColor || '#865d39') : 'transparent' }}
+                                      style={{
+                                        backgroundColor: theme.cardBgSolid,
+                                        borderColor: isSelected ? theme.primary : theme.cardBorder
+                                      }}
                                     >
                                       <img
                                         src={img}
@@ -3126,7 +3117,7 @@ export default function Menu({
                                       </div>
                                       {isSelected && (
                                         <div className="absolute inset-0 bg-black/35 flex items-center justify-center">
-                                          <div className="w-6 h-6 rounded-full flex items-center justify-center" style={{ backgroundColor: settings.primaryColor || '#865d39', color: getContrastText(settings.primaryColor || '#865d39') }}>
+                                          <div className="w-6 h-6 rounded-full flex items-center justify-center" style={{ backgroundColor: theme.buttonBg, color: theme.buttonContrast }}>
                                             <Check size={12} />
                                           </div>
                                         </div>
@@ -3228,8 +3219,8 @@ export default function Menu({
                     const hasSides = !!(activeProd.allowedSides && activeProd.allowedSides.filter(id => sides.some(s => s.id === id)).length > 0);
                     if (!hasExclusions && !hasSides) return null;
                     return (
-                      <div className="border-t border-gray-200/30 pt-6 space-y-6">
-                        <h4 className="text-sm font-black uppercase tracking-wider" style={{ color: settings.textColor || '#000000', opacity: 0.75 }}>
+                      <div className="border-t pt-6 space-y-6" style={{ borderColor: theme.primaryBorder }}>
+                        <h4 className="text-sm font-black uppercase tracking-wider" style={{ color: theme.text }}>
                           {activeLanguage === 'es'
                             ? 'Personalizar Plato'
                             : activeLanguage === 'pt'
@@ -3246,7 +3237,7 @@ export default function Menu({
                           if (ingredientsList.length === 0) return null;
                           return (
                             <div className="space-y-3">
-                              <p className="text-xs font-bold" style={{ color: settings.textColor || '#000000', opacity: 0.7 }}>{t.excludeIngredients}</p>
+                              <p className="text-xs font-bold" style={{ color: theme.textMuted }}>{t.excludeIngredients}</p>
                               <div className="flex flex-wrap gap-1.5">
                                 {ingredientsList.map((ingredient, idx) => {
                                   const isSelected = mealSelections.removals.includes(ingredient);
@@ -3269,11 +3260,13 @@ export default function Menu({
                                       }}
                                       className={cn(
                                         "px-3 py-1.5 rounded-full border-2 font-bold transition-all text-xs cursor-pointer",
-                                        isSelected 
-                                          ? "bg-red-500 border-red-500 text-white shadow-sm" 
-                                          : "bg-white border-gray-200"
+                                        isSelected && "bg-red-500 border-red-500 text-white shadow-sm"
                                       )}
-                                      style={{ color: isSelected ? '#ffffff' : (settings.textColor || '#000000') }}
+                                      style={isSelected ? { color: '#ffffff' } : {
+                                        backgroundColor: theme.cardBgSolid,
+                                        borderColor: theme.cardBorder,
+                                        color: theme.text,
+                                      }}
                                     >
                                       {ingredient}
                                     </button>
@@ -3304,14 +3297,16 @@ export default function Menu({
                               return (
                                 <div 
                                   key={side.id}
-                                  className={cn(
-                                    "p-3 rounded-xl border border-gray-200 font-bold transition-all flex justify-between items-center bg-white text-xs shadow-sm"
-                                  )}
-                                  style={{ color: settings.textColor || '#000000' }}
+                                  className="p-3.5 rounded-xl border font-bold transition-all flex justify-between items-center text-xs shadow-sm"
+                                  style={{
+                                    backgroundColor: qty > 0 ? theme.primaryTint12 : theme.cardBgSolid,
+                                    borderColor: qty > 0 ? theme.primary : theme.cardBorder,
+                                    color: theme.text,
+                                  }}
                                 >
                                   <div className="flex flex-col min-w-0 pr-2">
-                                    <span className="font-bold truncate" style={{ color: settings.textColor || '#000000' }}>{side.name}</span>
-                                    <span className="text-[10px] opacity-60 font-extrabold mt-0.5" style={{ color: settings.textColor || '#000000' }}>
+                                    <span className="font-bold truncate" style={{ color: theme.text }}>{side.name}</span>
+                                    <span className="text-[11px] font-bold mt-0.5" style={{ color: theme.textMuted }}>
                                       {side.price > 0 ? `+ ${currencySymbol}${side.price.toFixed(2)}` : freeLabel}
                                     </span>
                                   </div>
@@ -3319,17 +3314,21 @@ export default function Menu({
                                     <button 
                                       type="button"
                                       onClick={() => setSideQuantities(prev => ({ ...prev, [side.id]: Math.max(0, (prev[side.id] || 0) - 1) }))}
-                                      className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center active:scale-95 transition-transform cursor-pointer border border-gray-200 focus:outline-none"
-                                      style={{ color: settings.textColor || '#000000' }}
+                                      className="w-7 h-7 rounded-full flex items-center justify-center active:scale-95 transition-transform cursor-pointer border focus:outline-none"
+                                      style={{
+                                        backgroundColor: theme.isDark ? 'rgba(255,255,255,0.09)' : '#f3f4f6',
+                                        borderColor: theme.cardBorder,
+                                        color: theme.text,
+                                      }}
                                     >
                                       <Minus size={12} />
                                     </button>
-                                    <span className="w-4 text-center font-bold" style={{ color: settings.textColor || '#000000' }}>{qty}</span>
+                                    <span className="w-4 text-center font-black tabular-nums" style={{ color: theme.text }}>{qty}</span>
                                     <button 
                                       type="button"
                                       onClick={() => setSideQuantities(prev => ({ ...prev, [side.id]: (prev[side.id] || 0) + 1 }))}
-                                      className="w-7 h-7 rounded-full flex items-center justify-center active:scale-95 transition-transform cursor-pointer focus:outline-none"
-                                      style={{ backgroundColor: settings.primaryColor || '#865d39', color: getContrastText(settings.primaryColor || '#865d39') }}
+                                      className="w-7 h-7 rounded-full flex items-center justify-center active:scale-95 transition-transform cursor-pointer focus:outline-none shadow-xs"
+                                      style={{ backgroundColor: theme.buttonBg, color: theme.buttonContrast }}
                                     >
                                       <Plus size={12} />
                                     </button>
@@ -3342,8 +3341,8 @@ export default function Menu({
                               <div className="space-y-4">
                                 {regularSides.length > 0 && (
                                   <div className="space-y-2">
-                                    <p className="text-xs font-bold" style={{ color: settings.textColor || '#000000', opacity: 0.7 }}>{t.chooseSides}</p>
-                                    <div className="grid grid-cols-1 gap-1.5">
+                                    <p className="text-xs font-bold" style={{ color: theme.textMuted }}>{t.chooseSides}</p>
+                                    <div className="grid grid-cols-1 gap-2">
                                       {regularSides.map(renderSideItem)}
                                     </div>
                                   </div>
@@ -3357,7 +3356,7 @@ export default function Menu({
                                           ? 'Opções de Troca (Swap)'
                                           : 'Swap Options (Swap)'}
                                     </p>
-                                    <div className="grid grid-cols-1 gap-1.5">
+                                    <div className="grid grid-cols-1 gap-2">
                                       {swapSides.map(renderSideItem)}
                                     </div>
                                   </div>
@@ -3517,7 +3516,7 @@ export default function Menu({
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               className={cn(
-                "relative w-full max-w-lg rounded-[2.5rem] border shadow-2xl overflow-hidden flex flex-col max-h-[90vh] force-dark-headings",
+                "relative w-full max-w-lg rounded-[2.5rem] border shadow-2xl overflow-hidden flex flex-col max-h-[90vh]",
                 !isMobilePickup && "totem-modal-enlarged"
               )}
               style={{
@@ -3549,7 +3548,7 @@ export default function Menu({
                     {/* Sizes Selection for Custom Sandwich */}
                     {selectedProductForCustom.sizes && selectedProductForCustom.sizes.length > 0 && (
                       <div className="space-y-4">
-                        <h3 className="text-sm font-bold uppercase tracking-wider text-black">
+                        <h3 className="text-sm font-bold uppercase tracking-wider" style={{ color: theme.text }}>
                           {settings.language === 'en' ? 'Select Option' : 'Selecione a Opção de Estado'}
                         </h3>
                         <div className="grid grid-cols-1 gap-2.5">
@@ -3564,15 +3563,13 @@ export default function Menu({
                                   setSelectedSandwichFillings([]);
                                 }}
                                 className={cn(
-                                  "p-4 rounded-2xl border-2 transition-all flex justify-between items-center w-full text-left font-bold",
-                                  isSelected 
-                                    ? "shadow-md scale-[1.01]" 
-                                    : "bg-white border-gray-200/50 hover:border-gray-300 text-black"
+                                  "p-4 rounded-2xl border-2 transition-all flex justify-between items-center w-full text-left font-bold cursor-pointer",
+                                  isSelected && "shadow-md scale-[1.01]"
                                 )}
                                 style={{ 
-                                  backgroundColor: isSelected ? (settings.primaryColor || '#865d39') : '#ffffff',
-                                  color: isSelected ? getContrastText(settings.primaryColor || '#865d39') : '#000000',
-                                  borderColor: settings.primaryColor || '#865d39'
+                                  backgroundColor: isSelected ? theme.buttonBg : theme.cardBgSolid,
+                                  color: isSelected ? theme.buttonContrast : theme.text,
+                                  borderColor: isSelected ? theme.buttonBg : theme.cardBorder
                                 }}
                               >
                                 <div className="flex flex-col">
@@ -3584,7 +3581,7 @@ export default function Menu({
                                   )}
                                 </div>
                                 {isSelected && (
-                                  <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{ backgroundColor: getContrastText(settings.primaryColor || '#865d39'), color: settings.primaryColor || '#865d39' }}>
+                                  <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{ backgroundColor: theme.buttonContrast, color: theme.buttonBg }}>
                                     <Check size={12} />
                                   </div>
                                 )}
@@ -3603,8 +3600,8 @@ export default function Menu({
                         .filter(Boolean);
                       if (fillingsList.length === 0) return null;
                       return (
-                        <div className="space-y-4 pt-4 border-t border-gray-200/30">
-                          <h3 className="text-sm font-bold uppercase tracking-wider text-black">
+                        <div className="space-y-4 pt-4 border-t" style={{ borderColor: theme.primaryBorder }}>
+                          <h3 className="text-sm font-bold uppercase tracking-wider" style={{ color: theme.text }}>
                             {settings.language === 'en' ? 'Select Quantities per Option' : 'Selecione as Quantidades por Opção'}
                           </h3>
                           <div className="grid grid-cols-1 gap-2.5">
@@ -3613,9 +3610,14 @@ export default function Menu({
                               return (
                                 <div
                                   key={idx}
-                                  className="p-3.5 rounded-2xl border transition-all flex items-center justify-between font-bold text-sm bg-white/70 border-white/25 shadow-sm"
+                                  className="p-3.5 rounded-2xl border transition-all flex items-center justify-between font-bold text-sm shadow-sm"
+                                  style={{
+                                    backgroundColor: qty > 0 ? theme.primaryTint12 : theme.cardBgSolid,
+                                    borderColor: qty > 0 ? theme.primary : theme.cardBorder,
+                                    color: theme.text,
+                                  }}
                                 >
-                                  <span className="text-sm font-bold text-black">{fillingOpt}</span>
+                                  <span className="text-sm font-bold" style={{ color: theme.text }}>{fillingOpt}</span>
                                   
                                   <div className="flex items-center gap-3">
                                     <button
@@ -3628,13 +3630,18 @@ export default function Menu({
                                         }));
                                       }}
                                       className={cn(
-                                        "w-8 h-8 rounded-full bg-white flex items-center justify-center text-black border border-gray-200 shadow-sm cursor-pointer active:scale-95 transition-all text-sm font-bold",
-                                        qty === 0 ? "opacity-30 cursor-not-allowed" : "hover:bg-gray-50"
+                                        "w-8 h-8 rounded-full flex items-center justify-center border shadow-sm cursor-pointer active:scale-95 transition-all text-sm font-bold",
+                                        qty === 0 && "opacity-30 cursor-not-allowed"
                                       )}
+                                      style={{
+                                        backgroundColor: theme.isDark ? 'rgba(255,255,255,0.09)' : '#ffffff',
+                                        borderColor: theme.cardBorder,
+                                        color: theme.text,
+                                      }}
                                     >
                                       <Minus size={14} />
                                     </button>
-                                    <span className="text-sm font-black min-w-[20px] text-center text-black">{qty}</span>
+                                    <span className="text-sm font-black min-w-[20px] text-center" style={{ color: theme.text }}>{qty}</span>
                                     <button
                                       type="button"
                                       onClick={() => {
@@ -3643,8 +3650,8 @@ export default function Menu({
                                           [fillingOpt]: qty + 1
                                         }));
                                       }}
-                                      className="w-8 h-8 rounded-full flex items-center justify-center text-white shadow-md cursor-pointer active:scale-95 transition-all text-sm font-bold"
-                                      style={{ backgroundColor: settings.primaryColor || '#865d39' }}
+                                      className="w-8 h-8 rounded-full flex items-center justify-center shadow-md cursor-pointer active:scale-95 transition-all text-sm font-bold"
+                                      style={{ backgroundColor: theme.buttonBg, color: theme.buttonContrast }}
                                     >
                                       <Plus size={14} />
                                     </button>
@@ -3662,7 +3669,7 @@ export default function Menu({
                     {/* Size Selection */}
                     {cakeSizesList.length > 0 && (
                       <div className="space-y-4">
-                        <h3 className="text-sm font-serif font-black uppercase tracking-widest text-black/80">Size / Slices / Weight</h3>
+                        <h3 className="text-sm font-serif font-black uppercase tracking-widest" style={{ color: theme.text }}>Size / Slices / Weight</h3>
                         <div className="grid grid-cols-1 gap-2.5">
                           {cakeSizesList.map((sizeOpt, idx) => {
                             const isSelected = selectedCakeSize === sizeOpt;
@@ -3672,22 +3679,20 @@ export default function Menu({
                                 type="button"
                                 onClick={() => setSelectedCakeSize(sizeOpt)}
                                 className={cn(
-                                  "p-4 rounded-2xl border-2 transition-all flex justify-between items-center w-full text-left font-bold",
-                                  isSelected 
-                                    ? "shadow-md scale-[1.01]" 
-                                    : "bg-white border-gray-200/50 hover:border-gray-300 text-black"
+                                  "p-4 rounded-2xl border-2 transition-all flex justify-between items-center w-full text-left font-bold cursor-pointer",
+                                  isSelected && "shadow-md scale-[1.01]"
                                 )}
                                 style={{ 
-                                  backgroundColor: isSelected ? (settings.primaryColor || '#865d39') : '#ffffff',
-                                  color: isSelected ? getContrastText(settings.primaryColor || '#865d39') : '#000000',
-                                  borderColor: settings.primaryColor || '#865d39'
+                                  backgroundColor: isSelected ? theme.buttonBg : theme.cardBgSolid,
+                                  color: isSelected ? theme.buttonContrast : theme.text,
+                                  borderColor: isSelected ? theme.buttonBg : theme.cardBorder
                                 }}
                               >
                                 <span className="font-bold text-sm">
                                   {sizeOpt}
                                 </span>
                                 {isSelected && (
-                                  <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{ backgroundColor: getContrastText(settings.primaryColor || '#865d39'), color: settings.primaryColor || '#865d39' }}>
+                                  <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{ backgroundColor: theme.buttonContrast, color: theme.buttonBg }}>
                                     <Check size={12} />
                                   </div>
                                 )}
@@ -3701,7 +3706,7 @@ export default function Menu({
                     {/* Dough Selection */}
                     {cakeDoughsList.length > 0 && (
                       <div className="space-y-4">
-                        <h3 className="text-sm font-serif font-black uppercase tracking-widest text-black/80">Dough Selection</h3>
+                        <h3 className="text-sm font-serif font-black uppercase tracking-widest" style={{ color: theme.text }}>Dough Selection</h3>
                         <div className="grid grid-cols-2 gap-2.5">
                           {cakeDoughsList.map((doughOpt, idx) => {
                             const isSelected = selectedDough === doughOpt;
@@ -3711,15 +3716,13 @@ export default function Menu({
                                 type="button"
                                 onClick={() => setSelectedDough(doughOpt)}
                                 className={cn(
-                                  "p-3 rounded-2xl border-2 transition-all text-center text-sm font-bold w-full",
-                                  isSelected 
-                                    ? "shadow-md" 
-                                    : "bg-white border-gray-200/50 hover:border-gray-300 text-black"
+                                  "p-3 rounded-2xl border-2 transition-all text-center text-sm font-bold w-full cursor-pointer",
+                                  isSelected && "shadow-md"
                                 )}
                                 style={{ 
-                                  backgroundColor: isSelected ? (settings.primaryColor || '#865d39') : '#ffffff',
-                                  color: isSelected ? getContrastText(settings.primaryColor || '#865d39') : '#000000',
-                                  borderColor: settings.primaryColor || '#865d39'
+                                  backgroundColor: isSelected ? theme.buttonBg : theme.cardBgSolid,
+                                  color: isSelected ? theme.buttonContrast : theme.text,
+                                  borderColor: isSelected ? theme.buttonBg : theme.cardBorder
                                 }}
                               >
                                 {doughOpt}
@@ -3734,8 +3737,8 @@ export default function Menu({
                     {cakeFillingsList.length > 0 && (
                       <div className="space-y-4">
                         <div className="flex justify-between items-baseline">
-                          <h3 className="text-sm font-serif font-black uppercase tracking-widest text-black/80">Filling Options</h3>
-                          <span className="text-xs text-gray-500 font-bold">Choose up to {settings.cakeFillingsMax || 2}</span>
+                          <h3 className="text-sm font-serif font-black uppercase tracking-widest" style={{ color: theme.text }}>Filling Options</h3>
+                          <span className="text-xs font-bold" style={{ color: theme.textMuted }}>Choose up to {settings.cakeFillingsMax || 2}</span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {cakeFillingsList.map((fillingOpt, idx) => {
@@ -3757,25 +3760,21 @@ export default function Menu({
                                   }
                                 }}
                                 className={cn(
-                                  "p-3 rounded-2xl border-2 transition-all flex items-center justify-between font-bold text-sm",
-                                  isSelected 
-                                    ? "shadow-md" 
-                                    : "bg-white border-gray-200/50 hover:border-gray-300 text-black"
+                                  "p-3 rounded-2xl border-2 transition-all flex items-center justify-between font-bold text-sm cursor-pointer",
+                                  isSelected && "shadow-md"
                                 )}
                                 style={{ 
-                                  backgroundColor: isSelected ? (settings.primaryColor || '#865d39') : '#ffffff',
-                                  color: isSelected ? getContrastText(settings.primaryColor || '#865d39') : '#000000',
-                                  borderColor: settings.primaryColor || '#865d39'
+                                  backgroundColor: isSelected ? theme.buttonBg : theme.cardBgSolid,
+                                  color: isSelected ? theme.buttonContrast : theme.text,
+                                  borderColor: isSelected ? theme.buttonBg : theme.cardBorder
                                 }}
                               >
                                 <span>{fillingOpt}</span>
-                                <div className={cn(
-                                  "w-4 h-4 rounded-md border flex items-center justify-center",
-                                  isSelected ? "border-transparent" : "border-gray-300 bg-white"
-                                )}
+                                <div className="w-4 h-4 rounded-md border flex items-center justify-center"
                                 style={{ 
-                                  backgroundColor: isSelected ? getContrastText(settings.primaryColor || '#865d39') : 'transparent',
-                                  color: isSelected ? (settings.primaryColor || '#865d39') : 'transparent'
+                                  borderColor: isSelected ? 'transparent' : theme.cardBorder,
+                                  backgroundColor: isSelected ? theme.buttonContrast : 'transparent',
+                                  color: isSelected ? theme.buttonBg : 'transparent'
                                 }}
                                 >
                                   {isSelected && <Check size={10} />}
@@ -3790,7 +3789,7 @@ export default function Menu({
                     {/* Toppings Selection */}
                     {cakeToppingsList.length > 0 && (
                       <div className="space-y-4">
-                        <h3 className="text-sm font-serif font-black uppercase tracking-widest text-black/80">Topping Selection</h3>
+                        <h3 className="text-sm font-serif font-black uppercase tracking-widest" style={{ color: theme.text }}>Topping Selection</h3>
                         <div className="grid grid-cols-2 gap-2.5">
                           {cakeToppingsList.map((toppingOpt, idx) => {
                             const isSelected = selectedTopping === toppingOpt;
@@ -3800,15 +3799,13 @@ export default function Menu({
                                 type="button"
                                 onClick={() => setSelectedTopping(toppingOpt)}
                                 className={cn(
-                                  "p-3 rounded-2xl border-2 transition-all text-center text-sm font-bold w-full",
-                                  isSelected 
-                                    ? "shadow-md" 
-                                    : "bg-white border-gray-200/50 hover:border-gray-300 text-black"
+                                  "p-3 rounded-2xl border-2 transition-all text-center text-sm font-bold w-full cursor-pointer",
+                                  isSelected && "shadow-md"
                                 )}
                                 style={{ 
-                                  backgroundColor: isSelected ? (settings.primaryColor || '#865d39') : '#ffffff',
-                                  color: isSelected ? getContrastText(settings.primaryColor || '#865d39') : '#000000',
-                                  borderColor: settings.primaryColor || '#865d39'
+                                  backgroundColor: isSelected ? theme.buttonBg : theme.cardBgSolid,
+                                  color: isSelected ? theme.buttonContrast : theme.text,
+                                  borderColor: isSelected ? theme.buttonBg : theme.cardBorder
                                 }}
                               >
                                 {toppingOpt}
@@ -3822,7 +3819,7 @@ export default function Menu({
                     {/* Topper Selection */}
                     {cakeToppersList.length > 0 && (
                       <div className="space-y-4">
-                        <h3 className="text-sm font-serif font-black uppercase tracking-widest text-black/80">Cake Topper</h3>
+                        <h3 className="text-sm font-serif font-black uppercase tracking-widest" style={{ color: theme.text }}>Cake Topper</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           {cakeToppersList.map((topperOpt, idx) => {
                             const isSelected = selectedTopper === topperOpt;
@@ -3832,15 +3829,13 @@ export default function Menu({
                                 type="button"
                                 onClick={() => setSelectedTopper(topperOpt)}
                                 className={cn(
-                                  "p-3 rounded-2xl border-2 transition-all text-center text-sm font-bold w-full",
-                                  isSelected 
-                                    ? "shadow-md" 
-                                    : "bg-white border-gray-200/50 hover:border-gray-300 text-black"
+                                  "p-3 rounded-2xl border-2 transition-all text-center text-sm font-bold w-full cursor-pointer",
+                                  isSelected && "shadow-md"
                                 )}
                                 style={{ 
-                                  backgroundColor: isSelected ? (settings.primaryColor || '#865d39') : '#ffffff',
-                                  color: isSelected ? getContrastText(settings.primaryColor || '#865d39') : '#000000',
-                                  borderColor: settings.primaryColor || '#865d39'
+                                  backgroundColor: isSelected ? theme.buttonBg : theme.cardBgSolid,
+                                  color: isSelected ? theme.buttonContrast : theme.text,
+                                  borderColor: isSelected ? theme.buttonBg : theme.cardBorder
                                 }}
                               >
                                 {topperOpt}
@@ -3862,8 +3857,8 @@ export default function Menu({
 
                         return (
                           <div className="space-y-4 pt-2">
-                            <h3 className="text-sm font-serif font-black uppercase tracking-widest text-black/80">Estilo do Bolo / Referência Visual</h3>
-                            <p className="text-[11px] font-semibold text-gray-500 -mt-1 leading-normal">
+                            <h3 className="text-sm font-serif font-black uppercase tracking-widest" style={{ color: theme.text }}>Estilo do Bolo / Referência Visual</h3>
+                            <p className="text-[11px] font-semibold -mt-1 leading-normal" style={{ color: theme.textMuted }}>
                               Selecione uma das fotos abaixo como modelo ou referência visual para o seu bolo personalizado. O número da foto correspondente será incluído no seu pedido!
                             </p>
 
@@ -3874,14 +3869,12 @@ export default function Menu({
                                 onClick={() => setSelectedStyleNumber(null)}
                                 className={cn(
                                   "w-full py-3.5 rounded-2xl font-bold text-xs sm:text-sm shadow-sm transition-transform active:scale-[0.99] flex items-center justify-center gap-2 border-2 cursor-pointer uppercase tracking-wider",
-                                  selectedStyleNumber === null
-                                    ? "shadow-md text-white border-transparent"
-                                    : "bg-white border-gray-200/50 hover:border-gray-300 text-black"
+                                  selectedStyleNumber === null && "shadow-md"
                                 )}
                                 style={{
-                                  backgroundColor: selectedStyleNumber === null ? (settings.primaryColor || '#865d39') : '#ffffff',
-                                  color: selectedStyleNumber === null ? getContrastText(settings.primaryColor || '#865d39') : '#000000',
-                                  borderColor: settings.primaryColor || '#865d39'
+                                  backgroundColor: selectedStyleNumber === null ? theme.buttonBg : theme.cardBgSolid,
+                                  color: selectedStyleNumber === null ? theme.buttonContrast : theme.text,
+                                  borderColor: selectedStyleNumber === null ? theme.buttonBg : theme.cardBorder
                                 }}
                               >
                                 {selectedStyleNumber === null ? <Check size={16} /> : <X size={15} />}
@@ -3900,12 +3893,13 @@ export default function Menu({
                                     type="button"
                                     onClick={() => setSelectedStyleNumber(idx + 1)}
                                     className={cn(
-                                      "relative aspect-square rounded-2xl overflow-hidden border-2 transition-all bg-white group p-0 text-left cursor-pointer shadow-sm hover:shadow",
-                                      isSelected
-                                        ? "scale-[1.01]"
-                                        : "border-gray-200/50 hover:border-gray-300"
+                                      "relative aspect-square rounded-2xl overflow-hidden border-2 transition-all group p-0 text-left cursor-pointer shadow-sm hover:shadow",
+                                      isSelected && "scale-[1.01]"
                                     )}
-                                    style={{ borderColor: isSelected ? (settings.primaryColor || '#865d39') : 'transparent' }}
+                                    style={{
+                                      backgroundColor: theme.cardBgSolid,
+                                      borderColor: isSelected ? theme.primary : theme.cardBorder
+                                    }}
                                   >
                                     <img
                                       src={img}
@@ -3926,7 +3920,7 @@ export default function Menu({
                                         : "bg-black/0 opacity-0 group-hover:bg-black/10 group-hover:opacity-100"
                                     )}>
                                       {isSelected ? (
-                                        <div className="w-8 h-8 rounded-full flex items-center justify-center shadow-lg" style={{ backgroundColor: settings.primaryColor || '#865d39', color: getContrastText(settings.primaryColor || '#865d39') }}>
+                                        <div className="w-8 h-8 rounded-full flex items-center justify-center shadow-lg" style={{ backgroundColor: theme.buttonBg, color: theme.buttonContrast }}>
                                           <Check size={18} />
                                         </div>
                                       ) : (
@@ -3947,7 +3941,7 @@ export default function Menu({
                     {/* Size Selection */}
                     {selectedProductForCustom.sizes && selectedProductForCustom.sizes.length > 0 && (
                       <div className="space-y-4">
-                        <h3 className="text-sm font-bold uppercase tracking-wider text-black">
+                        <h3 className="text-sm font-bold uppercase tracking-wider" style={{ color: theme.text }}>
                           {settings.language === 'en' ? 'Select Size / Portion' : 'Selecione o Tamanho / Porção'}
                         </h3>
                         <div className="space-y-2">
@@ -3957,12 +3951,17 @@ export default function Menu({
                             return (
                               <div
                                 key={s.id}
-                                className="flex justify-between items-center p-3.5 bg-white border border-gray-200 rounded-2xl font-bold text-black text-xs shadow-sm"
+                                className="flex justify-between items-center p-3.5 border rounded-2xl font-bold text-xs shadow-sm"
+                                style={{
+                                  backgroundColor: qty > 0 ? theme.primaryTint12 : theme.cardBgSolid,
+                                  borderColor: qty > 0 ? theme.primary : theme.cardBorder,
+                                  color: theme.text,
+                                }}
                               >
                                 <div className="flex flex-col">
-                                  <span className="text-sm font-bold text-black">{s.name}</span>
+                                  <span className="text-sm font-bold" style={{ color: theme.text }}>{s.name}</span>
                                   {s.price && s.price > 0 && (
-                                    <span className="text-xs text-gray-500 font-extrabold mt-0.5">
+                                    <span className="text-xs font-extrabold mt-0.5" style={{ color: theme.price }}>
                                       {currencySymbol}{s.price.toFixed(2)}
                                     </span>
                                   )}
@@ -3970,20 +3969,30 @@ export default function Menu({
                                 
                                 <div className="flex items-center gap-2">
                                   {qty > 0 ? (
-                                    <div className="flex items-center gap-2 bg-gray-100 p-1 rounded-full border border-gray-200">
+                                    <div
+                                      className="flex items-center gap-2 p-1 rounded-full border"
+                                      style={{
+                                        backgroundColor: theme.surfaceBg,
+                                        borderColor: theme.cardBorder,
+                                      }}
+                                    >
                                       <button
                                         type="button"
                                         onClick={() => decrementSizeQty(selectedProductForCustom, s)}
-                                        className="w-8 h-8 rounded-full bg-white hover:bg-gray-50 flex items-center justify-center text-black shadow-sm cursor-pointer active:scale-95 transition-all"
+                                        className="w-8 h-8 rounded-full flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition-all"
+                                        style={{
+                                          backgroundColor: theme.isDark ? 'rgba(255,255,255,0.1)' : '#ffffff',
+                                          color: theme.text,
+                                        }}
                                       >
                                         <Minus size={14} />
                                       </button>
-                                      <span className="text-sm font-black min-w-[20px] text-center text-black">{qty}</span>
+                                      <span className="text-sm font-black min-w-[20px] text-center" style={{ color: theme.text }}>{qty}</span>
                                       <button
                                         type="button"
                                         onClick={() => incrementSizeQty(selectedProductForCustom, s)}
-                                        className="w-8 h-8 rounded-full flex items-center justify-center text-white shadow-md cursor-pointer active:scale-95 transition-all"
-                                        style={{ backgroundColor: settings.primaryColor || '#865d39' }}
+                                        className="w-8 h-8 rounded-full flex items-center justify-center shadow-md cursor-pointer active:scale-95 transition-all"
+                                        style={{ backgroundColor: theme.buttonBg, color: theme.buttonContrast }}
                                       >
                                         <Plus size={14} />
                                       </button>
@@ -3993,7 +4002,7 @@ export default function Menu({
                                       type="button"
                                       onClick={() => incrementSizeQty(selectedProductForCustom, s)}
                                       className="px-4 py-2 rounded-full font-bold text-xs tracking-wider uppercase shadow-md hover:scale-105 active:scale-95 cursor-pointer transition-all flex items-center gap-1"
-                                      style={{ backgroundColor: settings.primaryColor || '#865d39', color: getContrastText(settings.primaryColor || '#865d39') }}
+                                      style={{ backgroundColor: theme.buttonBg, color: theme.buttonContrast }}
                                     >
                                       <Plus size={12} />
                                       <span>{settings.language === 'en' ? 'Add' : 'Adicionar'}</span>
@@ -4016,7 +4025,7 @@ export default function Menu({
                       if (ingredientsList.length === 0) return null;
                       return (
                         <div className="space-y-4">
-                          <h3 className="text-sm font-bold uppercase tracking-wider" style={{ color: '#000000' }}>{t.excludeIngredients}</h3>
+                          <h3 className="text-sm font-bold uppercase tracking-wider" style={{ color: theme.text }}>{t.excludeIngredients}</h3>
                           <div className="flex flex-wrap gap-2">
                             {ingredientsList.map((ingredient, idx) => {
                               const isSelected = mealSelections.removals.includes(ingredient);
@@ -4037,11 +4046,14 @@ export default function Menu({
                                     }
                                   }}
                                   className={cn(
-                                    "px-4 py-2 rounded-full border-2 font-bold transition-all text-sm",
-                                    isSelected 
-                                      ? "bg-red-500 border-red-500 text-white shadow-md" 
-                                      : "bg-white/50 border-transparent text-black"
+                                    "px-4 py-2 rounded-full border-2 font-bold transition-all text-sm cursor-pointer",
+                                    isSelected && "bg-red-500 border-red-500 text-white shadow-md"
                                   )}
+                                  style={isSelected ? { color: '#ffffff' } : {
+                                    backgroundColor: theme.cardBgSolid,
+                                    borderColor: theme.cardBorder,
+                                    color: theme.text,
+                                  }}
                                 >
                                   {ingredient}
                                 </button>
@@ -4071,13 +4083,13 @@ export default function Menu({
                               key={side.id}
                               className="p-4 rounded-xl border-2 font-bold transition-all flex flex-col gap-3"
                               style={{
-                                backgroundColor: qty > 0 ? theme.cardBgSolid : theme.cardBg,
-                                borderColor: qty > 0 ? theme.primary : theme.primaryBorder,
+                                backgroundColor: qty > 0 ? theme.primaryTint12 : theme.cardBgSolid,
+                                borderColor: qty > 0 ? theme.primary : theme.cardBorder,
                                 color: theme.text,
                               }}
                             >
                               <div className="flex justify-between items-center">
-                                <span style={{ color: qty > 0 ? theme.primary : theme.text }}>{side.name}</span>
+                                <span style={{ color: theme.text }}>{side.name}</span>
                                 <span className="text-xs" style={{ color: theme.textMuted }}>
                                   {side.price > 0 ? `+ ${currencySymbol}${(side.price * (qty > 0 ? qty : 1)).toFixed(2)}` : 'Free'}
                                 </span>
@@ -4085,8 +4097,12 @@ export default function Menu({
                               <div className="flex items-center justify-end gap-4">
                                 <button 
                                   onClick={() => setSideQuantities(prev => ({ ...prev, [side.id]: Math.max(0, (prev[side.id] || 0) - 1) }))}
-                                  className="w-8 h-8 rounded-full flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
-                                  style={{ backgroundColor: theme.primaryTint08, color: theme.primary }}
+                                  className="w-8 h-8 rounded-full flex items-center justify-center active:scale-95 transition-transform cursor-pointer border"
+                                  style={{
+                                    backgroundColor: theme.isDark ? 'rgba(255,255,255,0.09)' : '#f3f4f6',
+                                    borderColor: theme.cardBorder,
+                                    color: theme.text,
+                                  }}
                                 >
                                   <Minus size={16} />
                                 </button>
@@ -4131,10 +4147,23 @@ export default function Menu({
                 )}
               </div>
 
-              <div className="p-6 pb-8 sm:pb-6 bg-white/30 border-t border-gray-200">
+              <div
+                className="p-6 pb-8 sm:pb-6 border-t"
+                style={{
+                  backgroundColor: theme.modalBg,
+                  borderColor: theme.primaryBorder,
+                }}
+              >
                 {selectedProductForCustom && !selectedProductForCustom.isCustomSandwich && (!selectedProductForCustom.sizes || selectedProductForCustom.sizes.length === 0) && (
-                  <div id="custom-modal-qty-container" className="flex items-center justify-between mb-4 bg-white/50 p-3.5 rounded-2xl border border-gray-200/50">
-                    <span id="custom-modal-qty-label" className="text-sm font-bold text-black uppercase tracking-wider">
+                  <div
+                    id="custom-modal-qty-container"
+                    className="flex items-center justify-between mb-4 p-3.5 rounded-2xl border"
+                    style={{
+                      backgroundColor: theme.cardBgSolid,
+                      borderColor: theme.cardBorder,
+                    }}
+                  >
+                    <span id="custom-modal-qty-label" className="text-sm font-bold uppercase tracking-wider" style={{ color: theme.text }}>
                       Quantidade
                     </span>
                     <div className="flex items-center gap-3">
@@ -4151,11 +4180,16 @@ export default function Menu({
                           }
                           setCustomItemQuantity(prev => Math.max(minQ, prev - 1));
                         }}
-                        className="w-10 h-10 rounded-full bg-white hover:bg-gray-50 flex items-center justify-center text-black border border-gray-200 shadow-sm cursor-pointer active:scale-95 transition-all text-lg font-bold"
+                        className="w-10 h-10 rounded-full flex items-center justify-center border shadow-sm cursor-pointer active:scale-95 transition-all text-lg font-bold"
+                        style={{
+                          backgroundColor: theme.isDark ? 'rgba(255,255,255,0.09)' : '#ffffff',
+                          borderColor: theme.cardBorder,
+                          color: theme.text,
+                        }}
                       >
                         <Minus size={16} />
                       </button>
-                      <span id="custom-modal-qty-value" className="text-base font-black min-w-[28px] text-center text-black">{customItemQuantity}</span>
+                      <span id="custom-modal-qty-value" className="text-base font-black min-w-[28px] text-center" style={{ color: theme.text }}>{customItemQuantity}</span>
                       <button
                         id="custom-modal-qty-inc-btn"
                         type="button"

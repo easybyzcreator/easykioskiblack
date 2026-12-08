@@ -319,9 +319,13 @@ export interface Settings {
   kioskInactivitySeconds?: number;
   // Easy Kioski QR Code & Email Auto-Confirmation (Totem & Mobile)
   venmoUsername?: string;
+  venmoEnabled?: boolean;
   paypalMeUsername?: string;
+  paypalEnabled?: boolean;
   cashAppTag?: string;
+  cashAppEnabled?: boolean;
   pixKey?: string;
+  pixEnabled?: boolean;
   pixMerchantName?: string;
   pixMerchantCity?: string;
   allowPayAtCounter?: boolean;

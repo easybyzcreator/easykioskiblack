@@ -1149,6 +1149,30 @@ export default function Admin({
     return value;
   };
 
+  const handleToggleWalletEnabled = async (method: TotemQrOnlyMethod) => {
+    const enabledKeyMap: Record<TotemQrOnlyMethod, 'venmoEnabled' | 'paypalEnabled' | 'cashAppEnabled' | 'pixEnabled'> = {
+      venmo: 'venmoEnabled',
+      paypal: 'paypalEnabled',
+      cashapp: 'cashAppEnabled',
+      pix: 'pixEnabled',
+    };
+    const key = enabledKeyMap[method];
+    const currentEnabled = settings?.[key] !== false;
+    const nextEnabled = !currentEnabled;
+
+    setSettings((prev) => ({ ...prev, [key]: nextEnabled }));
+    try {
+      await setDoc(doc(db, 'configuracoes', 'geral'), { [key]: nextEnabled }, { merge: true });
+      toast.success(
+        `${getWalletDisplayName(method)} ${nextEnabled ? 'ativado' : 'desativado'} com sucesso!`
+      );
+    } catch (err) {
+      console.error('Erro ao alternar forma de pagamento:', err);
+      setSettings((prev) => ({ ...prev, [key]: currentEnabled }));
+      toast.error('Erro ao salvar alteração da forma de pagamento.');
+    }
+  };
+
   const saveSettings = async () => {
     if (isSaving) return;
     setIsSaving(true);
@@ -3181,6 +3205,8 @@ export default function Admin({
   const currencySymbol = getCurrencySymbol(settings?.currency);
   const activeBtnColor = settings?.buttonColor?.trim() || settings?.primaryColor || '#865d39';
   const activeBtnContrast = getContrastText(activeBtnColor);
+  const activeTextOnLight = activeBtnContrast === '#000000' ? '#78350f' : activeBtnColor;
+  const isDarkTheme = !!settings?.darkMode;
 
   if (!isLoggedIn) {
     return (
@@ -3240,115 +3266,115 @@ export default function Admin({
         settings?.darkMode ? "admin-dark-mode text-white" : "text-gray-900"
       )}
     >
-      <div className="w-full md:w-64 glass border-r border-white/20 p-4 md:p-6 flex flex-col gap-4 md:gap-8 md:overflow-y-auto">
+      <div className="w-full md:w-[268px] md:shrink-0 glass border-r border-white/20 p-4 md:p-5 flex flex-col gap-4 md:gap-7 md:overflow-y-auto">
         <div className="flex items-center gap-3">
-          <div className="h-12 w-12 flex items-center justify-center rounded-full overflow-hidden border border-white/50 bg-white shadow-sm">
+          <div className="h-12 w-12 shrink-0 flex items-center justify-center rounded-full overflow-hidden border border-white/50 bg-white shadow-sm">
             <img src={settings?.logo} alt="Logo" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
           </div>
-          <span className="font-serif font-bold text-lg opacity-95">{settings?.brandName || 'Easy kioski Black'}</span>
+          <span className="font-serif font-bold text-lg opacity-95 leading-tight">{settings?.brandName || 'Easy kioski Black'}</span>
         </div>
         
-        <nav className="flex flex-col gap-2">
+        <nav className="flex flex-col gap-1.5">
           <button 
             onClick={() => setActiveTab('orders')}
             className={cn(
-              "flex items-center gap-3 p-3 rounded-xl transition-all font-semibold",
+              "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all font-semibold text-sm text-left",
               activeTab === 'orders' ? "shadow-lg font-bold" : settings?.darkMode ? "hover:bg-white/10 text-white/90" : "hover:bg-white/30 text-black"
             )}
             style={activeTab === 'orders' ? { backgroundColor: activeBtnColor, color: activeBtnContrast } : {}}
           >
-            <History size={20} /> Histórico de Pedidos
+            <History size={18} className="shrink-0" /> <span>Histórico de Pedidos</span>
           </button>
           <button 
             onClick={() => setActiveTab('customers')}
             className={cn(
-              "flex items-center gap-3 p-3 rounded-xl transition-all font-semibold",
+              "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all font-semibold text-sm text-left",
               activeTab === 'customers' ? "shadow-lg font-bold" : settings?.darkMode ? "hover:bg-white/10 text-white/90" : "hover:bg-white/30 text-black"
             )}
             style={activeTab === 'customers' ? { backgroundColor: activeBtnColor, color: activeBtnContrast } : {}}
           >
-            <Users size={20} /> Clientes
+            <Users size={18} className="shrink-0" /> <span>Clientes</span>
           </button>
           <button 
             onClick={() => setActiveTab('categories')}
             className={cn(
-              "flex items-center gap-3 p-3 rounded-xl transition-all font-semibold",
+              "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all font-semibold text-sm text-left",
               activeTab === 'categories' ? "shadow-lg font-bold" : settings?.darkMode ? "hover:bg-white/10 text-white/90" : "hover:bg-white/30 text-black"
             )}
             style={activeTab === 'categories' ? { backgroundColor: activeBtnColor, color: activeBtnContrast } : {}}
           >
-            <Layers size={20} /> Categorias
+            <Layers size={18} className="shrink-0" /> <span>Categorias</span>
           </button>
           <button 
             onClick={() => setActiveTab('menu')}
             className={cn(
-              "flex items-center gap-3 p-3 rounded-xl transition-all font-semibold",
+              "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all font-semibold text-sm text-left",
               activeTab === 'menu' ? "shadow-lg font-bold" : settings?.darkMode ? "hover:bg-white/10 text-white/90" : "hover:bg-white/30 text-black"
             )}
             style={activeTab === 'menu' ? { backgroundColor: activeBtnColor, color: activeBtnContrast } : {}}
           >
-            <Package size={20} /> Gerenciar Cardápio
+            <Package size={18} className="shrink-0" /> <span>Gerenciar Cardápio</span>
           </button>
 
           <button 
             onClick={() => setActiveTab('sortMenu')}
             className={cn(
-              "flex items-center gap-3 p-3 rounded-xl transition-all font-semibold",
+              "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all font-semibold text-sm text-left",
               activeTab === 'sortMenu' ? "shadow-lg font-bold" : settings?.darkMode ? "hover:bg-white/10 text-white/90" : "hover:bg-white/30 text-black"
             )}
             style={activeTab === 'sortMenu' ? { backgroundColor: activeBtnColor, color: activeBtnContrast } : {}}
           >
-            <ArrowUpDown size={20} /> Organizar Cardápio
+            <ArrowUpDown size={18} className="shrink-0" /> <span>Organizar Cardápio</span>
           </button>
 
           <button 
             onClick={() => setActiveTab('sides')}
             className={cn(
-              "flex items-center gap-3 p-3 rounded-xl transition-all font-semibold",
+              "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all font-semibold text-sm text-left",
               activeTab === 'sides' ? "shadow-lg font-bold" : settings?.darkMode ? "hover:bg-white/10 text-white/90" : "hover:bg-white/30 text-black"
             )}
             style={activeTab === 'sides' ? { backgroundColor: activeBtnColor, color: activeBtnContrast } : {}}
           >
-            <Plus size={20} /> Acompanhamentos
+            <Plus size={18} className="shrink-0" /> <span className="truncate">Acompanhamentos</span>
           </button>
 
           <button 
             onClick={() => setActiveTab('pricing')}
             className={cn(
-              "flex items-center gap-3 p-3 rounded-xl transition-all font-semibold",
+              "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all font-semibold text-sm text-left",
               activeTab === 'pricing' ? "shadow-lg font-bold" : settings?.darkMode ? "hover:bg-white/10 text-white/90" : "hover:bg-white/30 text-black"
             )}
             style={activeTab === 'pricing' ? { backgroundColor: activeBtnColor, color: activeBtnContrast } : {}}
           >
-            <Calculator size={20} /> Precificação
+            <Calculator size={18} className="shrink-0" /> <span>Precificação</span>
           </button>
 
           <button 
             onClick={() => setActiveTab('finance')}
             className={cn(
-              "flex items-center gap-3 p-3 rounded-xl transition-all font-semibold",
+              "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all font-semibold text-sm text-left",
               activeTab === 'finance' ? "shadow-lg font-bold" : settings?.darkMode ? "hover:bg-white/10 text-white/90" : "hover:bg-white/30 text-black"
             )}
             style={activeTab === 'finance' ? { backgroundColor: activeBtnColor, color: activeBtnContrast } : {}}
           >
-            <DollarSign size={20} /> Financeiro
+            <DollarSign size={18} className="shrink-0" /> <span>Financeiro</span>
           </button>
 
           <button 
             onClick={() => setActiveTab('screens')}
             className={cn(
-              "flex items-center gap-3 p-3 rounded-xl transition-all font-semibold",
+              "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all font-semibold text-sm text-left",
               activeTab === 'screens' ? "shadow-lg font-bold" : settings?.darkMode ? "hover:bg-white/10 text-white/90" : "hover:bg-white/30 text-black"
             )}
             style={activeTab === 'screens' ? { backgroundColor: activeBtnColor, color: activeBtnContrast } : {}}
           >
-            <QrCode size={20} /> Telas & QR Codes
+            <QrCode size={18} className="shrink-0" /> <span>Telas & QR Codes</span>
           </button>
 
           <button 
             onClick={() => setActiveTab('settings')}
             className={cn(
-              "flex items-center gap-3 p-3 rounded-xl transition-all font-semibold",
+              "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all font-semibold text-sm text-left",
               activeTab === 'settings' ? "shadow-lg font-bold" : settings?.darkMode ? "hover:bg-white/10 text-white/90" : "hover:bg-white/30 text-black"
             )}
             style={activeTab === 'settings' ? { backgroundColor: activeBtnColor, color: activeBtnContrast } : {}}
@@ -5086,6 +5112,7 @@ export default function Admin({
                           label: 'Venmo Username',
                           placeholder: '@nome-do-restaurante ou link venmo.com/u/...',
                           rawValue: settings?.venmoUsername ?? '',
+                          enabled: settings?.venmoEnabled !== false,
                           cleanUser: sanitizeVenmoUsername(settings?.venmoUsername),
                           previewText: sanitizeVenmoUsername(settings?.venmoUsername)
                             ? `venmo.com/u/${sanitizeVenmoUsername(settings?.venmoUsername)}`
@@ -5096,6 +5123,7 @@ export default function Admin({
                           label: 'PayPal.me / PayPal Business',
                           placeholder: 'easybyzcreator ou https://www.paypal.com/biz/profile/...',
                           rawValue: settings?.paypalMeUsername ?? '',
+                          enabled: settings?.paypalEnabled !== false,
                           cleanUser: sanitizePaypalUsername(settings?.paypalMeUsername),
                           previewText: formatPaypalDisplayLabel(settings?.paypalMeUsername),
                         },
@@ -5104,13 +5132,14 @@ export default function Admin({
                           label: 'Cash App $Cashtag',
                           placeholder: '$nome-do-restaurante ou link cash.app/$...',
                           rawValue: settings?.cashAppTag ?? '',
+                          enabled: settings?.cashAppEnabled !== false,
                           cleanUser: sanitizeCashAppTag(settings?.cashAppTag),
                           previewText: sanitizeCashAppTag(settings?.cashAppTag)
                             ? `cash.app/$${sanitizeCashAppTag(settings?.cashAppTag)}`
                             : '',
                         },
                       ]
-                    ).map(({ method, label, placeholder, rawValue, cleanUser, previewText }) => {
+                    ).map(({ method, label, placeholder, rawValue, enabled, cleanUser, previewText }) => {
                       const testUrl = buildTotemQrTestUrl(method, rawValue, 1, 101);
                       const isScanning = scanningQrMethod === method;
                       const feedback = qrScanFeedback[method];
@@ -5118,23 +5147,51 @@ export default function Admin({
                       return (
                         <div
                           key={method}
-                          className="p-3.5 rounded-xl bg-white border border-stone-200 flex flex-col justify-between gap-2.5 shadow-2xs"
+                          className={cn(
+                            'p-3.5 rounded-xl border flex flex-col justify-between gap-2.5 shadow-2xs transition-all',
+                            enabled
+                              ? 'bg-white border-stone-200'
+                              : 'bg-stone-100/80 border-stone-200/80 opacity-65'
+                          )}
                         >
                           <div className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
                               <label className="text-[11px] font-bold uppercase tracking-wider text-stone-700">
                                 {label}
                               </label>
-                              {cleanUser && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                  Ativo
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={enabled}
+                                onClick={() => handleToggleWalletEnabled(method)}
+                                title={enabled ? `Desativar ${getWalletDisplayName(method)}` : `Ativar ${getWalletDisplayName(method)}`}
+                                className={cn(
+                                  'inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-[10px] font-bold border transition-all cursor-pointer shrink-0',
+                                  enabled
+                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                                    : 'bg-stone-200 text-stone-700 border-stone-300 hover:bg-stone-300'
+                                )}
+                              >
+                                <span>{enabled ? 'Ativo' : 'Desativado'}</span>
+                                <span
+                                  className={cn(
+                                    'relative inline-flex h-4 w-7 items-center rounded-full transition-colors',
+                                    enabled ? 'bg-emerald-600' : 'bg-stone-400'
+                                  )}
+                                >
+                                  <span
+                                    className={cn(
+                                      'inline-block h-3 w-3 rounded-full bg-white shadow-xs transition-transform',
+                                      enabled ? 'translate-x-3.5' : 'translate-x-0.5'
+                                    )}
+                                  />
                                 </span>
-                              )}
+                              </button>
                             </div>
 
                             <input
                               type="text"
-                              className="w-full p-2.5 rounded-xl border border-stone-300 bg-stone-50/50 focus:bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-stone-900/15"
+                              className="w-full p-2.5 rounded-xl border border-stone-300 bg-stone-50/50 focus:bg-white text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-stone-900/15"
                               value={rawValue}
                               onChange={(e) => handleWalletInputChange(method, e.target.value)}
                               onBlur={() => handleWalletInputBlur(method)}
@@ -5206,7 +5263,7 @@ export default function Admin({
                             </div>
                           ) : (
                             <p className="pt-2 border-t border-stone-100 text-[10px] text-stone-400">
-                              Deixe vazio se não quiser exibir {getWalletDisplayName(method)} no Totem.
+                              Deixe vazio ou desative acima se não quiser exibir {getWalletDisplayName(method)} no Totem.
                             </p>
                           )}
                         </div>
@@ -5217,6 +5274,7 @@ export default function Admin({
                   {/* PIX (Brasil) — QR Code Dinâmico com Valor Exato */}
                   {(() => {
                     const cleanPixKey = sanitizePixKey(settings?.pixKey);
+                    const pixEnabled = settings?.pixEnabled !== false;
                     const isScanningPix = scanningQrMethod === 'pix';
                     const pixFeedback = qrScanFeedback.pix;
                     const samplePixPayload = cleanPixKey
@@ -5230,21 +5288,51 @@ export default function Admin({
                       : '';
 
                     return (
-                      <div className="p-4 rounded-2xl bg-white border border-teal-200/90 shadow-2xs space-y-3">
+                      <div
+                        className={cn(
+                          'p-4 rounded-2xl border shadow-2xs space-y-3 transition-all',
+                          pixEnabled
+                            ? 'bg-white border-teal-200/90'
+                            : 'bg-stone-100/80 border-stone-300/80 opacity-65'
+                        )}
+                      >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center flex-wrap gap-2">
                               <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-teal-600 text-white text-[10px] font-black uppercase tracking-wider">
                                 PIX · BRASIL
                               </span>
                               <h5 className="text-sm font-black text-stone-900">
                                 QR Code PIX Dinâmico (Padrão Banco Central)
                               </h5>
-                              {cleanPixKey && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                  Ativo
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={pixEnabled}
+                                onClick={() => handleToggleWalletEnabled('pix')}
+                                title={pixEnabled ? 'Desativar PIX' : 'Ativar PIX'}
+                                className={cn(
+                                  'inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-[10px] font-bold border transition-all cursor-pointer shrink-0',
+                                  pixEnabled
+                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                                    : 'bg-stone-200 text-stone-700 border-stone-300 hover:bg-stone-300'
+                                )}
+                              >
+                                <span>{pixEnabled ? 'Ativo' : 'Desativado'}</span>
+                                <span
+                                  className={cn(
+                                    'relative inline-flex h-4 w-7 items-center rounded-full transition-colors',
+                                    pixEnabled ? 'bg-emerald-600' : 'bg-stone-400'
+                                  )}
+                                >
+                                  <span
+                                    className={cn(
+                                      'inline-block h-3 w-3 rounded-full bg-white shadow-xs transition-transform',
+                                      pixEnabled ? 'translate-x-3.5' : 'translate-x-0.5'
+                                    )}
+                                  />
                                 </span>
-                              )}
+                              </button>
                             </div>
                             <p className="text-[11px] text-stone-500 mt-0.5">
                               Cadastre sua Chave PIX ou envie a imagem do QR Code do seu banco. O Totem e o App Mobile geram automaticamente o QR Code PIX e Copia e Cola já com o valor exato do pedido!
@@ -5740,26 +5828,26 @@ export default function Admin({
                 </div>
 
                 {/* CARD 1: MENSAGENS DO CHECKOUT — TOTEM */}
-                <div className="p-5 rounded-2xl bg-stone-50/70 border border-stone-200 space-y-4">
+                <div className="p-5 rounded-2xl bg-white/95 border border-stone-200 shadow-sm space-y-4 text-stone-900">
                   <div className="flex items-center gap-2">
-                    <Monitor size={18} className="text-stone-800" />
+                    <Monitor size={18} className="text-stone-800 shrink-0" />
                     <div>
                       <h4 className="font-serif font-bold text-base text-stone-900">
                         Checkout do Totem (Autoatendimento na Loja)
                       </h4>
-                      <p className="text-[11px] text-stone-500">
+                      <p className="text-[11px] text-stone-600">
                         Aparece somente na tela de revisão do pedido do Totem.
                       </p>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase opacity-60">
+                    <label className="text-xs font-bold uppercase text-stone-700">
                       Título do Checkout — Totem
                     </label>
                     <textarea
                       rows={2}
-                      className="w-full p-3 rounded-xl border border-gray-300 bg-white text-sm"
+                      className="w-full p-3 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 text-sm"
                       value={settings?.checkoutTitle || ''}
                       onChange={(e) => setSettings({ ...settings, checkoutTitle: e.target.value })}
                       placeholder="Ex: Falta pouco para concluir seu pedido no Totem!..."
@@ -5767,35 +5855,35 @@ export default function Admin({
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2.5 p-4 bg-white rounded-2xl border border-gray-200/80">
-                      <label className="text-xs font-bold uppercase opacity-60">Bloco Informativo 1 (Totem)</label>
+                    <div className="space-y-2.5 p-4 bg-stone-50 rounded-2xl border border-stone-200">
+                      <label className="text-xs font-bold uppercase text-stone-700">Bloco Informativo 1 (Totem)</label>
                       <input
                         type="text"
-                        className="w-full p-2.5 rounded-lg border border-gray-200 bg-white text-sm font-bold"
+                        className="w-full p-2.5 rounded-lg border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 text-sm font-bold"
                         value={settings?.infoBlock1Title || ''}
                         onChange={(e) => setSettings({ ...settings, infoBlock1Title: e.target.value })}
                         placeholder="Título (Ex: CONFIRMAÇÃO DO PEDIDO)"
                       />
                       <textarea
                         rows={3}
-                        className="w-full p-2.5 rounded-lg border border-gray-200 bg-white text-sm"
+                        className="w-full p-2.5 rounded-lg border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 text-sm"
                         value={settings?.infoBlock1Text || ''}
                         onChange={(e) => setSettings({ ...settings, infoBlock1Text: e.target.value })}
                         placeholder="Texto informativo do Totem..."
                       />
                     </div>
-                    <div className="space-y-2.5 p-4 bg-white rounded-2xl border border-gray-200/80">
-                      <label className="text-xs font-bold uppercase opacity-60">Bloco Informativo 2 (Totem)</label>
+                    <div className="space-y-2.5 p-4 bg-stone-50 rounded-2xl border border-stone-200">
+                      <label className="text-xs font-bold uppercase text-stone-700">Bloco Informativo 2 (Totem)</label>
                       <input
                         type="text"
-                        className="w-full p-2.5 rounded-lg border border-gray-200 bg-white text-sm font-bold"
+                        className="w-full p-2.5 rounded-lg border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 text-sm font-bold"
                         value={settings?.infoBlock2Title || ''}
                         onChange={(e) => setSettings({ ...settings, infoBlock2Title: e.target.value })}
                         placeholder="Título (Ex: RETIRADA NO BALCÃO)"
                       />
                       <textarea
                         rows={3}
-                        className="w-full p-2.5 rounded-lg border border-gray-200 bg-white text-sm"
+                        className="w-full p-2.5 rounded-lg border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 text-sm"
                         value={settings?.infoBlock2Text || ''}
                         onChange={(e) => setSettings({ ...settings, infoBlock2Text: e.target.value })}
                         placeholder="Texto informativo do Totem..."
@@ -5816,7 +5904,7 @@ export default function Admin({
                         <span>
                           {isTranslatingCheckout
                             ? 'Traduzindo textos do Totem...'
-                            : '✨ Traduzir Textos do Totem para EN / ES / PT'}
+                            : 'Traduzir Textos do Totem para EN / ES / PT'}
                         </span>
                       </button>
 
@@ -5923,9 +6011,9 @@ export default function Admin({
                 </div>
 
                 {/* CARD 2: MENSAGENS DO CHECKOUT — PEDIDO ONLINE (/#/order) */}
-                <div className="p-5 rounded-2xl bg-emerald-50/40 border border-emerald-200/80 space-y-4">
+                <div className="p-5 rounded-2xl bg-white/95 border border-emerald-300 shadow-sm space-y-4 text-stone-900">
                   <div className="flex items-center gap-2">
-                    <Smartphone size={18} className="text-emerald-800" />
+                    <Smartphone size={18} className="text-emerald-800 shrink-0" />
                     <div>
                       <h4 className="font-serif font-bold text-base text-stone-900">
                         Checkout do Pedido Online (/#/order · Celular)
@@ -5937,12 +6025,12 @@ export default function Admin({
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase opacity-60">
+                    <label className="text-xs font-bold uppercase text-stone-700">
                       Título do Checkout — Pedido Online (/#/order)
                     </label>
                     <textarea
                       rows={2}
-                      className="w-full p-3 rounded-xl border border-gray-300 bg-white text-sm"
+                      className="w-full p-3 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 text-sm"
                       value={settings?.mobileCheckoutTitle || ''}
                       onChange={(e) => setSettings({ ...settings, mobileCheckoutTitle: e.target.value })}
                       placeholder="Ex: Revise seu pedido online antes de escolher o horário de retirada e pagamento..."
@@ -5950,35 +6038,35 @@ export default function Admin({
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2.5 p-4 bg-white rounded-2xl border border-emerald-200/70">
-                      <label className="text-xs font-bold uppercase opacity-60">Bloco Informativo 1 (Pedido Online)</label>
+                    <div className="space-y-2.5 p-4 bg-emerald-50/70 rounded-2xl border border-emerald-200">
+                      <label className="text-xs font-bold uppercase text-stone-700">Bloco Informativo 1 (Pedido Online)</label>
                       <input
                         type="text"
-                        className="w-full p-2.5 rounded-lg border border-gray-200 bg-white text-sm font-bold"
+                        className="w-full p-2.5 rounded-lg border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 text-sm font-bold"
                         value={settings?.mobileInfoBlock1Title || ''}
                         onChange={(e) => setSettings({ ...settings, mobileInfoBlock1Title: e.target.value })}
                         placeholder="Título (Ex: HORÁRIO DE RETIRADA)"
                       />
                       <textarea
                         rows={3}
-                        className="w-full p-2.5 rounded-lg border border-gray-200 bg-white text-sm"
+                        className="w-full p-2.5 rounded-lg border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 text-sm"
                         value={settings?.mobileInfoBlock1Text || ''}
                         onChange={(e) => setSettings({ ...settings, mobileInfoBlock1Text: e.target.value })}
                         placeholder="Texto informativo do Pedido Online..."
                       />
                     </div>
-                    <div className="space-y-2.5 p-4 bg-white rounded-2xl border border-emerald-200/70">
-                      <label className="text-xs font-bold uppercase opacity-60">Bloco Informativo 2 (Pedido Online)</label>
+                    <div className="space-y-2.5 p-4 bg-emerald-50/70 rounded-2xl border border-emerald-200">
+                      <label className="text-xs font-bold uppercase text-stone-700">Bloco Informativo 2 (Pedido Online)</label>
                       <input
                         type="text"
-                        className="w-full p-2.5 rounded-lg border border-gray-200 bg-white text-sm font-bold"
+                        className="w-full p-2.5 rounded-lg border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 text-sm font-bold"
                         value={settings?.mobileInfoBlock2Title || ''}
                         onChange={(e) => setSettings({ ...settings, mobileInfoBlock2Title: e.target.value })}
                         placeholder="Título (Ex: PAGAMENTO ONLINE)"
                       />
                       <textarea
                         rows={3}
-                        className="w-full p-2.5 rounded-lg border border-gray-200 bg-white text-sm"
+                        className="w-full p-2.5 rounded-lg border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 text-sm"
                         value={settings?.mobileInfoBlock2Text || ''}
                         onChange={(e) => setSettings({ ...settings, mobileInfoBlock2Text: e.target.value })}
                         placeholder="Texto informativo do Pedido Online..."
@@ -5987,7 +6075,7 @@ export default function Admin({
                   </div>
 
                   {/* Botões Tradução EN / ES / PT — Pedido Online */}
-                  <div className="pt-2 border-t border-emerald-200/70 space-y-3">
+                  <div className="pt-2 border-t border-emerald-200 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <button
                         type="button"
@@ -5999,7 +6087,7 @@ export default function Admin({
                         <span>
                           {isTranslatingMobileCheckout
                             ? 'Traduzindo textos do Pedido Online...'
-                            : '✨ Traduzir Textos do Pedido Online para EN / ES / PT'}
+                            : 'Traduzir Textos do Pedido Online para EN / ES / PT'}
                         </span>
                       </button>
 
@@ -6190,7 +6278,7 @@ export default function Admin({
                           <span>
                             {isTranslatingIntro
                               ? 'Traduzindo frases para EN / ES / PT...'
-                              : '✨ Traduzir Textos da Tela Inicial para EN / ES / PT'}
+                              : 'Traduzir Textos da Tela Inicial para EN / ES / PT'}
                           </span>
                         </button>
 
@@ -6453,7 +6541,7 @@ export default function Admin({
                       <span>
                         {isTranslatingMainMenu
                           ? 'Traduzindo para EN / ES / PT...'
-                          : '✨ Traduzir Textos do Cardápio Principal para EN / ES / PT'}
+                          : 'Traduzir Textos do Cardápio Principal para EN / ES / PT'}
                       </span>
                     </button>
 
@@ -6606,7 +6694,7 @@ export default function Admin({
                           setTimeout(() => setCopiedMobileLink(false), 2000);
                         }}
                         className="w-full sm:w-auto px-5 py-3 rounded-xl font-bold transition-all uppercase tracking-wider text-xs active:scale-95 text-center cursor-pointer border border-black/10 hover:bg-black/5 whitespace-nowrap"
-                        style={{ color: settings?.primaryColor || '#865d39' }}
+                        style={{ color: isDarkTheme ? (settings?.primaryColor || '#f5f0ea') : activeTextOnLight }}
                       >
                         {copiedMobileLink ? 'COPIADO!' : 'COPIAR LINK'}
                       </button>
@@ -6681,7 +6769,7 @@ export default function Admin({
                       <button 
                         onClick={copyLink}
                         className="w-full sm:w-auto px-5 py-3 rounded-xl font-bold transition-all uppercase tracking-wider text-xs active:scale-95 text-center cursor-pointer border border-white/10 hover:bg-white/5 whitespace-nowrap"
-                        style={{ color: settings?.primaryColor || '#865d39' }}
+                        style={{ color: isDarkTheme ? (settings?.primaryColor || '#f5f0ea') : activeTextOnLight }}
                       >
                         {copied ? 'COPIADO!' : 'COPIAR LINK'}
                       </button>
@@ -6798,7 +6886,7 @@ export default function Admin({
                     className="h-full rounded-full transition-all duration-300"
                     style={{
                       width: `${bulkTranslationProgress.total > 0 ? Math.min(100, Math.round((bulkTranslationProgress.completed / bulkTranslationProgress.total) * 100)) : 0}%`,
-                      backgroundColor: settings?.primaryColor || '#865d39',
+                      backgroundColor: activeBtnColor,
                     }}
                   />
                 </div>
@@ -6821,7 +6909,7 @@ export default function Admin({
                   className="px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isTranslatingCategory ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
-                  {isTranslatingCategory ? 'Traduzindo...' : '✨ Traduzir Automaticamente para EN / ES / PT'}
+                  {isTranslatingCategory ? 'Traduzindo...' : 'Traduzir Automaticamente para EN / ES / PT'}
                 </button>
               </div>
 
@@ -6986,7 +7074,7 @@ export default function Admin({
                 {isBulkTranslating ? <Loader2 size={16} className="animate-spin" /> : <Globe size={16} />}
                 {isBulkTranslating
                   ? 'Traduzindo Cardápio...'
-                  : `🌐 Traduzir Todos os Produtos e Categorias Pendentes (${countPendingCatalogTranslations(categories, products, sides)})`}
+                  : `Traduzir Todos os Produtos e Categorias Pendentes (${countPendingCatalogTranslations(categories, products, sides)})`}
               </button>
             </div>
 
@@ -7010,7 +7098,7 @@ export default function Admin({
                     className="h-full rounded-full transition-all duration-300"
                     style={{
                       width: `${bulkTranslationProgress.total > 0 ? Math.min(100, Math.round((bulkTranslationProgress.completed / bulkTranslationProgress.total) * 100)) : 0}%`,
-                      backgroundColor: settings?.primaryColor || '#865d39',
+                      backgroundColor: activeBtnColor,
                     }}
                   />
                 </div>
@@ -7020,15 +7108,6 @@ export default function Admin({
             <form onSubmit={handleAddProduct} className="glass p-8 rounded-2xl space-y-6 text-black">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h3 className="text-xl font-serif font-bold text-gray-900">{isEditingProduct ? 'Editar Produto' : 'Novo Produto'}</h3>
-                <button
-                  type="button"
-                  disabled={isTranslatingProduct || !newProduct.title?.trim()}
-                  onClick={handleAutoTranslateProduct}
-                  className="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-50"
-                >
-                  {isTranslatingProduct ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                  {isTranslatingProduct ? 'Traduzindo...' : '✨ Traduzir Automaticamente para EN / ES / PT'}
-                </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
@@ -7484,7 +7563,7 @@ export default function Admin({
                                       type="button"
                                       onClick={() => setActiveTab('sides')}
                                       className="text-[11px] font-bold underline cursor-pointer"
-                                      style={{ color: settings?.primaryColor || '#865d39' }}
+                                      style={{ color: activeTextOnLight }}
                                     >
                                       Gerenciar Acompanhamentos →
                                     </button>
@@ -7747,7 +7826,16 @@ export default function Admin({
                 )}
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+                <button
+                  type="button"
+                  disabled={isTranslatingProduct || !newProduct.title?.trim()}
+                  onClick={handleAutoTranslateProduct}
+                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                >
+                  {isTranslatingProduct ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+                  <span>{isTranslatingProduct ? 'Traduzindo...' : 'Traduzir Automaticamente para EN / ES / PT'}</span>
+                </button>
                 <button 
                   type="submit"
                   disabled={isSaving}
@@ -7941,24 +8029,24 @@ export default function Admin({
                       </div>
                     </div>
                     <div className="p-5 flex-grow flex flex-col gap-2">
-                      <div className="flex justify-between items-start">
-                        <h4 className="font-serif font-bold text-lg">{product.title}</h4>
-                        <div className="flex flex-col items-end">
+                      <div className="flex justify-between items-start gap-3">
+                        <h4 className="font-serif font-bold text-lg leading-snug">{product.title}</h4>
+                        <div className="flex flex-col items-end shrink-0">
                           {product.sizes && product.sizes.length > 0 ? (
                             <>
                               <span className="text-[10px] font-bold uppercase opacity-40">Tamanhos múltiplos</span>
-                              <span className="font-bold text-blue-600">
+                              <span className="font-bold text-blue-600 whitespace-nowrap">
                                 A partir de: {currencySymbol} {Math.min(...product.sizes.map(s => s.price)).toFixed(2).replace('.', ',')}
                               </span>
                             </>
                           ) : (
                             <>
-                              {product.price > 0 && product.oldPrice && product.oldPrice > 0 && (
-                                <span className="text-xs line-through opacity-40">
-                                  {currencySymbol} {product.oldPrice.toFixed(2).replace('.', ',')}
+                              {product.price > 0 && Number(product.oldPrice || 0) > 0 && (
+                                <span className="text-xs line-through opacity-40 whitespace-nowrap">
+                                  {currencySymbol} {Number(product.oldPrice).toFixed(2).replace('.', ',')}
                                 </span>
                               )}
-                              <span className="font-bold text-blue-600">
+                              <span className="font-bold text-blue-600 whitespace-nowrap">
                                 {currencySymbol} {(product.price > 0 ? product.price : (product.oldPrice || 0)).toFixed(2).replace('.', ',')}
                               </span>
                             </>
@@ -8025,19 +8113,38 @@ export default function Admin({
 
         {activeTab === 'sides' && (
           <div className="max-w-5xl space-y-8 pb-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div
+              className={cn(
+                'flex flex-col sm:flex-row sm:items-center justify-between gap-4',
+                settings?.darkMode && 'bg-black/45 backdrop-blur-md rounded-3xl p-6 border border-white/15'
+              )}
+            >
               <div>
-                <h2 className="text-3xl font-serif font-bold text-black">
+                <h2
+                  className={cn(
+                    'text-3xl font-serif font-bold',
+                    settings?.darkMode ? 'text-white!' : 'text-black'
+                  )}
+                >
                   Acompanhamentos e Trocas
                 </h2>
-                <p className="text-sm text-gray-600 mt-1">
-                  Cadastre extras e trocas (Swap) e vincule-os aos pratos específicos na aba <strong>Gerenciar Cardápio</strong>.
+                <p
+                  className={cn(
+                    'text-sm mt-1',
+                    settings?.darkMode ? 'text-stone-200' : 'text-gray-600'
+                  )}
+                >
+                  Cadastre extras e trocas (Swap) e vincule-os aos pratos específicos na aba{' '}
+                  <strong className={settings?.darkMode ? 'text-white' : 'text-black'}>
+                    Gerenciar Cardápio
+                  </strong>
+                  .
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTab('menu')}
-                className="self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-bold border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 cursor-pointer transition-all"
+                className="self-start sm:self-auto px-4 py-2.5 rounded-xl text-xs font-bold border border-gray-300 bg-white hover:bg-gray-50 text-gray-900 cursor-pointer transition-all shrink-0 shadow-sm"
               >
                 Ir para Gerenciar Cardápio →
               </button>
@@ -8045,21 +8152,12 @@ export default function Admin({
 
             <form
               onSubmit={handleAddSide}
-              className="bg-white/95 backdrop-blur-md p-6 sm:p-8 rounded-3xl space-y-6 shadow-md border border-black/10"
+              className="bg-white/95 backdrop-blur-md p-6 sm:p-8 rounded-3xl space-y-6 shadow-md border border-black/10 text-stone-900"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h3 className="text-lg font-bold text-black">
                   {isEditingSide ? 'Editar Acompanhamento / Troca' : 'Novo Acompanhamento / Troca'}
                 </h3>
-                <button
-                  type="button"
-                  onClick={handleAutoTranslateSide}
-                  disabled={isTranslatingSide}
-                  className="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60 transition-all"
-                >
-                  {isTranslatingSide ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                  {isTranslatingSide ? 'Traduzindo...' : 'Traduzir EN / ES / PT'}
-                </button>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -8149,6 +8247,15 @@ export default function Admin({
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleAutoTranslateSide}
+                  disabled={isTranslatingSide || !newSide.name?.trim()}
+                  className="px-5 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50 transition-all shadow-xs"
+                >
+                  {isTranslatingSide ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+                  <span>{isTranslatingSide ? 'Traduzindo...' : 'Traduzir EN / ES / PT'}</span>
+                </button>
                 <button
                   type="submit"
                   className="px-6 py-3 rounded-xl font-bold text-sm shadow-md flex items-center gap-2 cursor-pointer active:scale-95 transition-all"
@@ -8347,7 +8454,7 @@ export default function Admin({
                     }}
                   />
                 </div>
-                <span className="text-gray-800 font-bold">até</span>
+                <span className="font-bold" style={{ color: isDarkTheme ? '#f5f0ea' : '#1f2937' }}>até</span>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
                   <input 
@@ -8435,12 +8542,12 @@ export default function Admin({
               <input 
                 type="text" 
                 placeholder="Buscar por nome do cliente, telefone ou ID..."
-                className="w-full p-3 rounded-xl border border-gray-300 bg-white"
+                className="w-full p-3 rounded-xl border border-gray-300 bg-white text-black placeholder-gray-500"
                 value={orderSearch}
                 onChange={e => setOrderSearch(e.target.value)}
               />
               <div className="flex justify-between items-center px-1 text-xs">
-                <span className="font-bold text-gray-600">
+                <span className="font-bold" style={{ color: isDarkTheme ? '#f5f0ea' : '#4b5563' }}>
                   Exibindo {filteredOrders.length} {filteredOrders.length === 1 ? 'pedido' : 'pedidos'} no histórico
                 </span>
                 {orders.length > 0 && filteredOrders.length !== orders.length && (
@@ -8452,7 +8559,8 @@ export default function Admin({
                       setFilterValidatedOnly(false);
                       setSelectedHistoryCatalog('all');
                     }}
-                    className="text-amber-900 font-bold hover:underline cursor-pointer"
+                    className="font-bold hover:underline cursor-pointer"
+                    style={{ color: isDarkTheme ? '#fbbf24' : '#78350f' }}
                   >
                     Limpar filtros ({orders.length} pedidos no total)
                   </button>
@@ -8516,8 +8624,8 @@ export default function Admin({
                           <span
                             className="px-3 py-1 rounded-xl text-sm font-black tracking-tight shadow-sm"
                             style={{
-                              backgroundColor: settings?.primaryColor || '#865d39',
-                              color: getContrastText(settings?.primaryColor || '#865d39'),
+                              backgroundColor: activeBtnColor,
+                              color: activeBtnContrast,
                             }}
                           >
                             #{order.orderNumber}
@@ -8587,8 +8695,8 @@ export default function Admin({
                           <span 
                             className="flex items-center gap-1.5 font-black px-3 py-1 rounded-xl shadow-sm text-xs"
                             style={{ 
-                              backgroundColor: settings?.primaryColor || '#865d39',
-                              color: getContrastText(settings?.primaryColor || '#865d39')
+                              backgroundColor: activeBtnColor,
+                              color: activeBtnContrast
                             }}
                           >
                             🚚 Agendado para: {order.pickupDate}
@@ -8646,7 +8754,7 @@ export default function Admin({
                           <button 
                             onClick={() => sendOrderToWhatsApp(order, settings)}
                             className="p-3 bg-white border border-gray-200 rounded-xl shadow-sm transition-all cursor-pointer hover:bg-gray-50"
-                            style={{ color: settings?.primaryColor || '#865d39' }}
+                            style={{ color: activeBtnColor }}
                             title="Reenviar Resumo do Pedido pelo WhatsApp"
                           >
                             <MessageCircle size={20} />
@@ -8673,7 +8781,7 @@ export default function Admin({
                             setEditOrderForm({ ...order, phone: formatPhoneByCountry(order.phone || '', settings?.whatsappCountryCode || '+1') });
                           }}
                           className="p-3 bg-white border border-gray-200 rounded-xl shadow-sm cursor-pointer hover:bg-gray-50"
-                          style={{ color: settings?.primaryColor || '#865d39' }}
+                          style={{ color: activeBtnColor }}
                           title="Editar Pedido"
                         >
                           <Edit2 size={20} />
@@ -8693,10 +8801,10 @@ export default function Admin({
                         </button>
                       </div>
                       <div className="text-right">
-                        <div className="text-[10px] font-bold uppercase opacity-40">
+                        <div className="text-[10px] font-bold uppercase text-gray-500">
                           Total do Pedido
                         </div>
-                        <div className="text-xl font-extrabold" style={{ color: settings?.primaryColor || '#865d39' }}>
+                        <div className="text-xl font-extrabold" style={{ color: activeBtnColor }}>
                           {formatMoney(order.total, settings?.currency || 'USD')}
                         </div>
                       </div>
@@ -8767,7 +8875,7 @@ export default function Admin({
                                       <span>+ {formatMoney(order.tipAmount, settings?.currency || 'USD')}</span>
                                     </div>
                                   )}
-                                  <div className="flex justify-between text-base font-extrabold border-t border-black/5 pt-1.5" style={{ color: settings?.primaryColor || '#865d39' }}>
+                                  <div className="flex justify-between text-base font-extrabold border-t border-black/5 pt-1.5" style={{ color: activeBtnColor }}>
                                     <span>Total Paid:</span>
                                     <span>{formatMoney(order.total, settings?.currency || 'USD')}</span>
                                   </div>
@@ -8795,7 +8903,7 @@ export default function Admin({
                                       <span>Grátis</span>
                                     </div>
                                   ) : null}
-                                  <div className="flex justify-between text-base font-extrabold pt-1.5" style={{ color: settings?.primaryColor || '#865d39' }}>
+                                  <div className="flex justify-between text-base font-extrabold pt-1.5" style={{ color: activeBtnColor }}>
                                     <span>Total:</span>
                                     <span>{currencySymbol} {order.total.toFixed(2).replace('.', ',')}</span>
                                   </div>
@@ -8856,7 +8964,7 @@ export default function Admin({
                 </motion.div>
               ))}
               {filteredOrders.length === 0 && (
-                <div className="glass p-12 rounded-2xl text-center text-gray-500">
+                <div className="glass p-12 rounded-2xl text-center font-semibold" style={{ color: isDarkTheme ? '#e7e5e4' : '#6b7280' }}>
                   Nenhum pedido encontrado com os filtros aplicados.
                 </div>
               )}
@@ -9790,8 +9898,8 @@ export default function Admin({
                   )}
 
                   {/* Add item interface with tabs */}
-                  <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3">
-                    <div className="flex items-center justify-between border-b border-gray-200 pb-2">
+                  <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3 overflow-hidden">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-2">
                       <p className="text-xs font-bold uppercase tracking-wider text-gray-700">Adicionar Item ao Pedido</p>
                       <div className="flex items-center bg-gray-200/80 p-0.5 rounded-xl">
                         <button
@@ -9818,11 +9926,11 @@ export default function Admin({
                     </div>
 
                     {editItemTab === 'catalog' ? (
-                      <div className="flex flex-col sm:flex-row gap-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full min-w-0">
                         <select
                           value={selectedProductId}
                           onChange={e => setSelectedProductId(e.target.value)}
-                          className="flex-grow p-3 rounded-xl border border-gray-300 bg-white text-sm text-black"
+                          className="w-full sm:flex-1 min-w-0 max-w-full p-3 rounded-xl border border-gray-300 bg-white text-sm text-black"
                         >
                           <option value="">-- Selecione um produto do cardápio --</option>
                           {products.flatMap(p => {
@@ -9843,11 +9951,11 @@ export default function Admin({
                           })}
                         </select>
                         
-                        <div className="flex gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
                           <input
                             type="number"
                             min="1"
-                            className="w-16 p-3 rounded-xl border border-gray-300 text-center font-bold text-black bg-white"
+                            className="w-16 shrink-0 p-3 rounded-xl border border-gray-300 text-center font-bold text-black bg-white"
                             value={addItemQuantity}
                             onChange={e => setAddItemQuantity(Math.max(1, parseInt(e.target.value) || 1))}
                           />
@@ -9905,7 +10013,7 @@ export default function Admin({
                               toast.success(`"${itemTitle}" adicionado ao pedido!`);
                             }}
                             disabled={!selectedProductId}
-                            className="px-4 py-3 font-bold rounded-xl text-xs sm:text-sm transition-all whitespace-nowrap uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex-1 sm:flex-initial shrink-0 px-4 py-3 font-bold rounded-xl text-xs sm:text-sm transition-all whitespace-nowrap uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                             style={{ backgroundColor: activeBtnColor, color: activeBtnContrast }}
                           >
                             Adicionar
@@ -10585,7 +10693,7 @@ export default function Admin({
                       </div>
                       <div className="pt-3 border-t border-gray-100 flex justify-between items-center">
                         <span className="font-bold text-sm text-gray-700">Total do Pedido:</span>
-                        <span className="font-black text-lg text-amber-900" style={{ color: settings?.primaryColor || '#865d39' }}>
+                        <span className="font-black text-lg" style={{ color: activeTextOnLight }}>
                           {currencySymbol} {manualOrderItems.reduce((acc, item) => acc + (item.price * item.quantity), 0).toFixed(2)}
                         </span>
                       </div>
@@ -10712,8 +10820,8 @@ export default function Admin({
 
                       <div className="flex flex-row md:flex-col items-end justify-between md:justify-center gap-3 border-t md:border-t-0 border-black/5 pt-3 md:pt-0">
                         <div className="text-right">
-                          <span className="text-[10px] uppercase font-bold opacity-40 block">Valor Pago</span>
-                          <span className="text-lg font-black" style={{ color: settings?.primaryColor || '#865d39' }}>
+                          <span className="text-[10px] uppercase font-bold text-gray-500 block">Valor Pago</span>
+                          <span className="text-lg font-black tabular-nums" style={{ color: activeTextOnLight }}>
                             {currencySymbol} {order.total.toFixed(2).replace('.', ',')}
                           </span>
                         </div>

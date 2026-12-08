@@ -58,7 +58,6 @@ import { db } from '../firebase';
 import {
   addDoc,
   collection,
-  deleteDoc,
   doc,
   onSnapshot,
   serverTimestamp,
@@ -196,6 +195,10 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
     settings.cashAppTag,
     settings.pixKey,
     settings.zelleIdentifier,
+    settings.venmoEnabled,
+    settings.paypalEnabled,
+    settings.cashAppEnabled,
+    settings.pixEnabled,
   ]);
 
   const [step, setStep] = useState<MobileCheckoutStep>('review');
@@ -470,7 +473,9 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
     setStep('tip');
   };
 
-  // Creates the pending order (`awaiting_payment`) in Firestore ONLY after the customer chooses a payment method
+  // Creates the pending order in Firestore after the customer chooses a payment method.
+  // For 'counter' (Pay at Pickup), finalizes immediately so no extra confirmation tap is needed.
+  // If a pendingOrder already exists (e.g. customer went back to switch wallet), reuses & updates it cleanly.
   const startMobilePaymentStep = async (chosenMethod?: MobileSelectablePaymentMethod | null) => {
     const activeMethod = chosenMethod || selectedPaymentMethod;
     if (!activeMethod) {
@@ -491,6 +496,42 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
     }
 
     try {
+      const isCounter = activeMethod === 'counter';
+      const targetStatus = isCounter ? ('manual_verification' as const) : ('awaiting_payment' as const);
+
+      // Reuse existing pending order if customer came back to switch payment method
+      if (pendingOrder && !pendingOrder.id.startsWith('local_')) {
+        try {
+          await updateDoc(doc(db, 'pedidos', pendingOrder.id), {
+            paymentStatus: targetStatus,
+            paymentProvider: activeMethod,
+          });
+        } catch (updErr) {
+          console.warn('[MobilePickupCheckout] Failed to update existing pending order:', updErr);
+        }
+
+        const updatedOrder: Order = {
+          ...pendingOrder,
+          paymentStatus: targetStatus,
+          paymentProvider: activeMethod,
+        };
+
+        if (isCounter) {
+          hasFinalizedRef.current = true;
+          playConfirmationChime();
+          setConfirmedOrder(updatedOrder);
+          setStep('success');
+          setCart([]);
+          printDualOrderReceipts(updatedOrder, settings)
+            .then((res) => setPrintResult(res))
+            .catch((err) => console.warn('[MobilePickup] Dual print warning:', err));
+        } else {
+          setPendingOrder(updatedOrder);
+          setStep('payment');
+        }
+        return;
+      }
+
       const orderNumber = await generateNextDailyOrderNumber();
       const items = buildOrderItems();
       const nowDate = new Date();
@@ -523,7 +564,7 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
         tipAmount,
         tipPercent,
         total: grandTotal,
-        paymentStatus: 'awaiting_payment' as const,
+        paymentStatus: targetStatus,
         paymentProvider: activeMethod,
         kitchenStatus: 'preparing' as const,
         orderLanguage: language,
@@ -543,14 +584,25 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
         return;
       }
 
-      const createdPendingOrder: Order = {
+      const createdOrder: Order = {
         ...newOrderPayload,
         id: savedId,
         createdAt: nowDate,
       } as Order;
 
-      setPendingOrder(createdPendingOrder);
-      setStep('payment');
+      if (isCounter) {
+        hasFinalizedRef.current = true;
+        playConfirmationChime();
+        setConfirmedOrder(createdOrder);
+        setStep('success');
+        setCart([]);
+        printDualOrderReceipts(createdOrder, settings)
+          .then((res) => setPrintResult(res))
+          .catch((err) => console.warn('[MobilePickup] Dual print warning:', err));
+      } else {
+        setPendingOrder(createdOrder);
+        setStep('payment');
+      }
     } catch (err) {
       console.error('[MobilePickupCheckout] Error creating pending order:', err);
       setPaymentError('Unable to prepare your order. Please try again.');
@@ -559,28 +611,16 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
     }
   };
 
-  // Clean up abandoned awaiting_payment document if customer goes back or closes modal before paying
-  const cleanupPendingOrderIfUnpaid = async () => {
-    if (pendingOrder && !hasFinalizedRef.current && !pendingOrder.id.startsWith('local_')) {
-      const idToDelete = pendingOrder.id;
-      setPendingOrder(null);
-      try {
-        await deleteDoc(doc(db, 'pedidos', idToDelete));
-      } catch {
-        // Ignore cleanup errors
-      }
-    }
-  };
-
-  const handleCloseModal = async () => {
+  // Never delete a created order on modal close — once an order # is generated at payment,
+  // keeping it in Firestore (as awaiting_payment) guarantees it arrives in Admin & KDS
+  // even if the customer switches to Venmo/PayPal/PIX and closes the window.
+  const handleCloseModal = () => {
     if (isCreatingOrder || isUpdatingPayment) return;
-    await cleanupPendingOrderIfUnpaid();
     onClose();
   };
 
-  const handleBackFromPayment = async () => {
+  const handleBackFromPayment = () => {
     if (isUpdatingPayment) return;
-    await cleanupPendingOrderIfUnpaid();
     setStep('payment_method');
   };
 
@@ -700,19 +740,19 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
               : 6;
 
   const venmoUrl =
-    pendingOrder && sanitizeVenmoUsername(settings.venmoUsername)
+    pendingOrder && settings.venmoEnabled !== false && sanitizeVenmoUsername(settings.venmoUsername)
       ? buildTotemQrPaymentUrl('venmo', settings, pendingOrder.total, pendingOrder.orderNumber || 100)
       : '';
   const paypalUrl =
-    pendingOrder && sanitizePaypalUsername(settings.paypalMeUsername)
+    pendingOrder && settings.paypalEnabled !== false && sanitizePaypalUsername(settings.paypalMeUsername)
       ? buildTotemQrPaymentUrl('paypal', settings, pendingOrder.total, pendingOrder.orderNumber || 100)
       : '';
   const cashAppUrl =
-    pendingOrder && sanitizeCashAppTag(settings.cashAppTag)
+    pendingOrder && settings.cashAppEnabled !== false && sanitizeCashAppTag(settings.cashAppTag)
       ? buildTotemQrPaymentUrl('cashapp', settings, pendingOrder.total, pendingOrder.orderNumber || 100)
       : '';
   const pixBrCode =
-    pendingOrder && sanitizePixKey(settings.pixKey)
+    pendingOrder && settings.pixEnabled !== false && sanitizePixKey(settings.pixKey)
       ? buildTotemQrPaymentUrl('pix', settings, pendingOrder.total, pendingOrder.orderNumber || 100)
       : '';
   const zelleId = (settings.zelleIdentifier || '').trim();
@@ -728,7 +768,7 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onClick={handleCloseModal}
+          onClick={step !== 'payment' ? handleCloseModal : undefined}
           className="absolute inset-0 bg-black/60 backdrop-blur-md"
         />
 
@@ -970,7 +1010,10 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
                                 </p>
                               )}
                               {item.mealOptions?.removals && item.mealOptions.removals.length > 0 && (
-                                <p className="text-[11px] font-semibold text-rose-600 leading-snug">
+                                <p
+                                  className="text-[11px] font-semibold leading-snug"
+                                  style={{ color: theme.isDark ? '#fda4af' : '#e11d48' }}
+                                >
                                   {language === 'es' ? 'Sin' : language === 'pt' ? 'Sem' : 'No'}: {item.mealOptions.removals.join(', ')}
                                 </p>
                               )}
@@ -1005,7 +1048,10 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
                             >
                               <Minus size={14} />
                             </button>
-                            <span className="text-xs font-black min-w-[18px] text-center tabular-nums">
+                            <span
+                              className="text-xs font-black min-w-[18px] text-center tabular-nums"
+                              style={{ color: theme.text }}
+                            >
                               {item.quantity}
                             </span>
                             <button
@@ -1121,13 +1167,20 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
                         onChange={(e) => setSelectedDate(e.target.value)}
                         className="w-full p-3 rounded-xl border text-sm font-bold outline-none"
                         style={{
-                          backgroundColor: theme.surfaceBg,
-                          borderColor: theme.primaryBorder,
-                          color: theme.text,
+                          backgroundColor: theme.inputBg,
+                          borderColor: theme.inputBorder,
+                          color: theme.inputText,
                         }}
                       >
                         {availableDates.map((d) => (
-                          <option key={d.value} value={d.value}>
+                          <option
+                            key={d.value}
+                            value={d.value}
+                            style={{
+                              backgroundColor: theme.isDark ? '#1c1815' : '#ffffff',
+                              color: theme.isDark ? '#f5f0ea' : '#111111',
+                            }}
+                          >
                             {d.label}
                           </option>
                         ))}
@@ -1181,11 +1234,11 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder={t.fullNamePlaceholder}
-                      className="w-full p-3.5 rounded-2xl border text-sm font-semibold outline-none"
+                      className="w-full p-3.5 rounded-2xl border text-sm font-semibold outline-none placeholder:opacity-60"
                       style={{
-                        backgroundColor: theme.cardBgSolid,
-                        borderColor: theme.primaryBorder,
-                        color: theme.text,
+                        backgroundColor: theme.inputBg,
+                        borderColor: theme.inputBorder,
+                        color: theme.inputText,
                       }}
                     />
                   </div>
@@ -1201,16 +1254,16 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
                         onChange={(e) => setCountryCode(e.target.value)}
                         className="w-24 p-3.5 rounded-2xl border text-sm font-bold outline-none shrink-0"
                         style={{
-                          backgroundColor: theme.cardBgSolid,
-                          borderColor: theme.primaryBorder,
-                          color: theme.text,
+                          backgroundColor: theme.inputBg,
+                          borderColor: theme.inputBorder,
+                          color: theme.inputText,
                         }}
                       >
-                        <option value="+1">🇺🇸 +1</option>
-                        <option value="+55">🇧🇷 +55</option>
-                        <option value="+52">🇲🇽 +52</option>
-                        <option value="+34">🇪🇸 +34</option>
-                        <option value="+351">🇵🇹 +351</option>
+                        <option value="+1" style={{ backgroundColor: theme.isDark ? '#1c1815' : '#ffffff', color: theme.isDark ? '#f5f0ea' : '#111111' }}>🇺🇸 +1</option>
+                        <option value="+55" style={{ backgroundColor: theme.isDark ? '#1c1815' : '#ffffff', color: theme.isDark ? '#f5f0ea' : '#111111' }}>🇧🇷 +55</option>
+                        <option value="+52" style={{ backgroundColor: theme.isDark ? '#1c1815' : '#ffffff', color: theme.isDark ? '#f5f0ea' : '#111111' }}>🇲🇽 +52</option>
+                        <option value="+34" style={{ backgroundColor: theme.isDark ? '#1c1815' : '#ffffff', color: theme.isDark ? '#f5f0ea' : '#111111' }}>🇪🇸 +34</option>
+                        <option value="+351" style={{ backgroundColor: theme.isDark ? '#1c1815' : '#ffffff', color: theme.isDark ? '#f5f0ea' : '#111111' }}>🇵🇹 +351</option>
                       </select>
                       <input
                         type="tel"
@@ -1221,11 +1274,11 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
                           setPhoneInput(countryCode === '+1' ? formatUsPhoneInput(val) : val);
                         }}
                         placeholder={t.mobilePhonePlaceholder}
-                        className="flex-1 p-3.5 rounded-2xl border text-sm font-semibold outline-none"
+                        className="flex-1 p-3.5 rounded-2xl border text-sm font-semibold outline-none placeholder:opacity-60"
                         style={{
-                          backgroundColor: theme.cardBgSolid,
-                          borderColor: theme.primaryBorder,
-                          color: theme.text,
+                          backgroundColor: theme.inputBg,
+                          borderColor: theme.inputBorder,
+                          color: theme.inputText,
                         }}
                       />
                     </div>
@@ -1240,11 +1293,11 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
                       value={orderNote}
                       onChange={(e) => setOrderNote(e.target.value)}
                       placeholder={t.orderNotePlaceholder}
-                      className="w-full p-3 rounded-2xl border text-sm outline-none resize-none"
+                      className="w-full p-3 rounded-2xl border text-sm outline-none resize-none placeholder:opacity-60"
                       style={{
-                        backgroundColor: theme.cardBgSolid,
-                        borderColor: theme.primaryBorder,
-                        color: theme.text,
+                        backgroundColor: theme.inputBg,
+                        borderColor: theme.inputBorder,
+                        color: theme.inputText,
                       }}
                     />
                   </div>
@@ -1327,11 +1380,11 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
                       value={customTipInput}
                       onChange={(e) => setCustomTipInput(e.target.value)}
                       placeholder={t.customTipPlaceholder}
-                      className="w-full pl-9 pr-4 py-3.5 rounded-2xl border text-sm font-black outline-none"
+                      className="w-full pl-9 pr-4 py-3.5 rounded-2xl border text-sm font-black outline-none placeholder:opacity-60"
                       style={{
-                        backgroundColor: theme.cardBgSolid,
+                        backgroundColor: theme.inputBg,
                         borderColor: primaryColor,
-                        color: theme.text,
+                        color: theme.inputText,
                       }}
                     />
                   </div>
@@ -1367,7 +1420,7 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
                     className="border-t pt-2.5 mt-1 flex justify-between items-baseline"
                     style={{ borderColor: theme.primaryBorder }}
                   >
-                    <span className="text-sm font-black uppercase tracking-wider">{t.total}</span>
+                    <span className="text-sm font-black uppercase tracking-wider" style={{ color: theme.text }}>{t.total}</span>
                     <span className="text-2xl font-serif font-black tabular-nums" style={{ color: theme.price }}>
                       {formatMoney(grandTotal, currency)}
                     </span>
@@ -1791,7 +1844,10 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
                                 </div>
                               </div>
                             </div>
-                            <span className="font-black text-sm tabular-nums text-teal-700 shrink-0">
+                            <span
+                              className="font-black text-sm tabular-nums shrink-0"
+                              style={{ color: theme.isDark ? '#5eead4' : '#0f766e' }}
+                            >
                               {formatMoney(pendingOrder.total, currency)}
                             </span>
                           </div>
@@ -1847,7 +1903,10 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
                                 <div className="text-base font-black tracking-tight" style={{ color: theme.text }}>
                                   {t.mobilePayWithZelle}
                                 </div>
-                                <div className="text-xs font-mono font-bold truncate" style={{ color: '#6D1ED4' }}>
+                                <div
+                                  className="text-xs font-mono font-bold truncate"
+                                  style={{ color: theme.isDark ? '#c4b5fd' : '#6D1ED4' }}
+                                >
                                   {zelleId}
                                 </div>
                               </div>
@@ -1889,17 +1948,16 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
                         type="button"
                         disabled={isUpdatingPayment}
                         onClick={() => handleManualVerificationNotifyKitchen(selectedPaymentMethod || undefined)}
-                        className="w-full py-3.5 px-4 rounded-2xl border-2 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer disabled:opacity-50"
+                        className="w-full py-4 px-4 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.99] cursor-pointer disabled:opacity-50"
                         style={{
-                          backgroundColor: theme.cardBgSolid,
-                          borderColor: theme.primaryBorderStrong,
-                          color: theme.text,
+                          backgroundColor: buttonColor,
+                          color: buttonContrast,
                         }}
                       >
                         {isUpdatingPayment ? (
                           <Loader2 size={15} className="animate-spin" />
                         ) : (
-                          <BellRing size={15} style={{ color: primaryColor }} />
+                          <BellRing size={15} />
                         )}
                         <span>{t.mobileIvePaidNotifyKitchen}</span>
                       </button>
@@ -2238,11 +2296,17 @@ export const MobilePickupCheckoutModal: React.FC<MobilePickupCheckoutModalProps>
                   ) : (
                     <>
                       <span>
-                        {language === 'pt'
-                          ? 'Continuar para Pagamento'
-                          : language === 'es'
-                            ? 'Continuar al Pago'
-                            : 'Continue to Payment'}{' '}
+                        {selectedPaymentMethod === 'counter'
+                          ? language === 'pt'
+                            ? 'Confirmar Pedido (Pagar na Retirada)'
+                            : language === 'es'
+                              ? 'Confirmar Pedido (Pagar al Retirar)'
+                              : 'Confirm Order (Pay at Pickup)'
+                          : language === 'pt'
+                            ? 'Continuar para Pagamento'
+                            : language === 'es'
+                              ? 'Continuar al Pago'
+                              : 'Continue to Payment'}{' '}
                         · {formatMoney(grandTotal, currency)}
                       </span>
                       <ChevronRight size={18} />

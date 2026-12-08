@@ -121,6 +121,10 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
     settings.paypalMeUsername,
     settings.cashAppTag,
     settings.pixKey,
+    settings.venmoEnabled,
+    settings.paypalEnabled,
+    settings.cashAppEnabled,
+    settings.pixEnabled,
   ]);
   const allowPayAtCounter = settings.allowPayAtCounter !== false;
 
@@ -162,7 +166,7 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
       setTipSelection('18');
       setCustomTipInput('');
       setSelectedWallet(availableQrWallets[0] || 'venmo');
-      setShowCounterView(false);
+      setShowCounterView(availableQrWallets.length === 0 && allowPayAtCounter);
       setPendingOrder(null);
       setIsCreatingOrder(false);
       setIsUpdatingPayment(false);
@@ -318,7 +322,7 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
     setIsCreatingOrder(true);
     confirmedLockRef.current = false;
     setSelectedWallet(availableQrWallets[0] || 'venmo');
-    setShowCounterView(false);
+    setShowCounterView(availableQrWallets.length === 0 && allowPayAtCounter);
 
     try {
       const orderNumber = await generateNextDailyOrderNumber();
@@ -437,9 +441,8 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
       onOrderCompletedAndReset();
       return;
     }
-    if (step === 'payment') {
-      void cleanupPendingOrderIfUnpaid();
-    }
+    // Keep any created awaiting_payment order in Firestore so Admin & KDS never lose
+    // orders where the customer scanned the QR code and closed the modal.
     onClose();
   };
 
@@ -497,7 +500,11 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                         if (step === 'modality') setStep('review');
                         else if (step === 'tip') setStep('modality');
                       }}
-                      className="min-h-[44px] min-w-[44px] px-3 rounded-2xl bg-white/80 hover:bg-white border border-black/8 flex items-center justify-center gap-1.5 text-xs font-bold text-stone-800 transition-all active:scale-95 cursor-pointer shrink-0"
+                      className={`min-h-[44px] min-w-[44px] px-3 rounded-2xl border flex items-center justify-center gap-1.5 text-xs font-bold transition-all active:scale-95 cursor-pointer shrink-0 ${
+                        theme.isDark
+                          ? 'bg-white/10 hover:bg-white/18 border-white/15 text-white'
+                          : 'bg-white/80 hover:bg-white border-black/8 text-stone-800'
+                      }`}
                     >
                       <ArrowLeft size={18} />
                       <span className="hidden sm:inline whitespace-nowrap">{t.back}</span>
@@ -506,7 +513,11 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                     <button
                       type="button"
                       onClick={handleCloseModal}
-                      className="min-h-[44px] px-3 rounded-2xl bg-white/80 hover:bg-white border border-black/8 flex items-center gap-1.5 text-xs font-bold text-stone-800 transition-all active:scale-95 cursor-pointer shrink-0"
+                      className={`min-h-[44px] px-3 rounded-2xl border flex items-center gap-1.5 text-xs font-bold transition-all active:scale-95 cursor-pointer shrink-0 ${
+                        theme.isDark
+                          ? 'bg-white/10 hover:bg-white/18 border-white/15 text-white'
+                          : 'bg-white/80 hover:bg-white border-black/8 text-stone-800'
+                      }`}
                     >
                       <ArrowLeft size={18} />
                       <span className="whitespace-nowrap">{t.backToMenu}</span>
@@ -544,7 +555,11 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                     type="button"
                     onClick={handleCloseModal}
                     aria-label={t.close}
-                    className="min-h-[44px] min-w-[44px] rounded-full bg-white/80 hover:bg-white border border-black/8 flex items-center justify-center text-stone-700 transition-all active:scale-95 cursor-pointer shrink-0"
+                    className={`min-h-[44px] min-w-[44px] rounded-full border flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0 ${
+                      theme.isDark
+                        ? 'bg-white/10 hover:bg-white/18 border-white/15 text-white'
+                        : 'bg-white/80 hover:bg-white border-black/8 text-stone-700'
+                    }`}
                   >
                     <X size={20} />
                   </button>
@@ -558,12 +573,19 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
               {step === 'review' && (
                 cart.length === 0 ? (
                   <div className="text-center py-14 space-y-5">
-                    <div className="w-16 h-16 rounded-full bg-stone-200/70 text-stone-700 flex items-center justify-center mx-auto">
+                    <div
+                      className="w-16 h-16 rounded-full flex items-center justify-center mx-auto border"
+                      style={{
+                        backgroundColor: theme.cardBgSolid,
+                        borderColor: theme.cardBorder,
+                        color: theme.textMuted,
+                      }}
+                    >
                       <ShoppingBag size={28} />
                     </div>
                     <div className="space-y-1.5">
-                      <h3 className="text-xl font-serif font-bold text-stone-900">{t.emptyCartTitle}</h3>
-                      <p className="text-sm text-stone-600">{t.emptyCartDesc}</p>
+                      <h3 className="text-xl font-serif font-bold" style={{ color: theme.text }}>{t.emptyCartTitle}</h3>
+                      <p className="text-sm" style={{ color: theme.textMuted }}>{t.emptyCartDesc}</p>
                     </div>
                     <button
                       type="button"
@@ -657,25 +679,35 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                         return (
                           <div
                             key={item.id}
-                            className="bg-white/85 rounded-2xl p-4 border border-black/6 flex items-center justify-between gap-4"
+                            className="rounded-2xl p-4 border flex items-center justify-between gap-4"
+                            style={{
+                              backgroundColor: theme.isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.88)',
+                              borderColor: theme.cardBorder,
+                            }}
                           >
                             <div className="flex items-center gap-3.5 min-w-0 flex-1">
                               <img
                                 src={product.image}
                                 alt={product.title}
                                 referrerPolicy="no-referrer"
-                                className="w-14 h-14 rounded-xl object-cover bg-stone-100 shrink-0 border border-black/5"
+                                className="w-14 h-14 rounded-xl object-cover bg-stone-900/20 shrink-0 border"
+                                style={{ borderColor: theme.cardBorder }}
                               />
                               <div className="min-w-0 flex-1">
-                                <h4 className="font-serif font-bold text-base text-stone-900 leading-snug">
+                                <h4
+                                  className="font-serif font-bold text-base leading-snug"
+                                  style={{ color: theme.text }}
+                                >
                                   {product.title}
                                 </h4>
-                                <div className="text-xs text-stone-600 space-y-0.5 mt-0.5">
+                                <div className="text-xs space-y-0.5 mt-0.5" style={{ color: theme.textMuted }}>
                                   {item.selectedSize && (
-                                    <span className="font-semibold text-stone-800">{item.selectedSize.name}</span>
+                                    <span className="font-semibold" style={{ color: theme.text }}>
+                                      {item.selectedSize.name}
+                                    </span>
                                   )}
                                   {item.mealOptions?.removals && item.mealOptions.removals.length > 0 && (
-                                    <div className="text-rose-700 font-semibold">
+                                    <div className={theme.isDark ? 'text-rose-300 font-semibold' : 'text-rose-700 font-semibold'}>
                                       {t.excludeLabel}: {item.mealOptions.removals.join(', ')}
                                     </div>
                                   )}
@@ -702,7 +734,7 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                                     </div>
                                   )}
                                 </div>
-                                <div className="mt-1 font-bold text-sm tabular-nums" style={{ color: settings.priceColor || primaryColor }}>
+                                <div className="mt-1 font-bold text-sm tabular-nums" style={{ color: theme.price }}>
                                   {formatMoney(lineTotal, currency)}
                                 </div>
                               </div>
@@ -712,11 +744,18 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onRemoveFromCart(item.id)}
-                                className="w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-900 active:scale-90 transition-all cursor-pointer"
+                                className={`w-10 h-10 rounded-full flex items-center justify-center active:scale-90 transition-all cursor-pointer ${
+                                  theme.isDark
+                                    ? 'bg-white/12 hover:bg-white/20 text-white border border-white/15'
+                                    : 'bg-stone-100 hover:bg-stone-200 text-stone-900'
+                                }`}
                               >
                                 <Minus size={16} />
                               </button>
-                              <span className="min-w-[24px] text-center font-bold text-base tabular-nums">
+                              <span
+                                className="min-w-[24px] text-center font-bold text-base tabular-nums"
+                                style={{ color: theme.text }}
+                              >
                                 {item.quantity}
                               </span>
                               <button
@@ -738,22 +777,34 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                     </div>
 
                     {/* Totals Preview */}
-                    <div className="pt-4 border-t border-black/10 space-y-2 text-sm">
-                      <div className="flex justify-between text-stone-600">
+                    <div
+                      className="pt-4 border-t space-y-2 text-sm"
+                      style={{ borderColor: theme.primaryBorder }}
+                    >
+                      <div className="flex justify-between" style={{ color: theme.textMuted }}>
                         <span>{t.subtotal}</span>
-                        <span className="font-semibold tabular-nums text-stone-900">{formatMoney(subtotal, currency)}</span>
+                        <span className="font-semibold tabular-nums" style={{ color: theme.text }}>
+                          {formatMoney(subtotal, currency)}
+                        </span>
                       </div>
                       {taxRate > 0 && (
-                        <div className="flex justify-between text-stone-600">
+                        <div className="flex justify-between" style={{ color: theme.textMuted }}>
                           <span>
                             {t.salesTax} ({taxRate}%)
                           </span>
-                          <span className="font-semibold tabular-nums text-stone-900">{formatMoney(taxAmount, currency)}</span>
+                          <span className="font-semibold tabular-nums" style={{ color: theme.text }}>
+                            {formatMoney(taxAmount, currency)}
+                          </span>
                         </div>
                       )}
-                      <div className="flex justify-between items-baseline pt-2 border-t border-black/8">
-                        <span className="font-serif font-bold text-lg text-stone-900">{t.total}</span>
-                        <span className="font-serif font-black text-2xl tabular-nums" style={{ color: primaryColor }}>
+                      <div
+                        className="flex justify-between items-baseline pt-2 border-t"
+                        style={{ borderColor: theme.primaryBorder }}
+                      >
+                        <span className="font-serif font-bold text-lg" style={{ color: theme.text }}>
+                          {t.total}
+                        </span>
+                        <span className="font-serif font-black text-2xl tabular-nums" style={{ color: theme.price }}>
                           {formatMoney(subtotal + taxAmount, currency)}
                         </span>
                       </div>
@@ -818,7 +869,7 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
               {/* STEP 1: DINE-IN / TAKEOUT + FIRST NAME */}
               {step === 'modality' && (
                 <div className="space-y-6">
-                  <p className="text-sm text-stone-600">{t.stepModalitySubtitle}</p>
+                  <p className="text-sm" style={{ color: theme.textMuted }}>{t.stepModalitySubtitle}</p>
 
                   {/* Large Tactile Glass Cards for Dine-In / Takeout */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -828,16 +879,16 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                       onClick={() => setOrderType('dine_in')}
                       className="p-6 rounded-3xl border-2 text-left transition-all cursor-pointer flex flex-col items-center text-center gap-3 min-h-[160px] justify-center"
                       style={{
-                        backgroundColor: orderType === 'dine_in' ? buttonColor : 'rgba(255,255,255,0.78)',
-                        borderColor: orderType === 'dine_in' ? buttonColor : 'rgba(0,0,0,0.08)',
-                        color: orderType === 'dine_in' ? buttonContrast : '#1c1917',
+                        backgroundColor: orderType === 'dine_in' ? buttonColor : theme.cardBgSolid,
+                        borderColor: orderType === 'dine_in' ? buttonColor : theme.cardBorder,
+                        color: orderType === 'dine_in' ? buttonContrast : theme.text,
                       }}
                     >
                       <div
                         className="w-14 h-14 rounded-2xl flex items-center justify-center"
                         style={{
                           backgroundColor:
-                            orderType === 'dine_in' ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.05)',
+                            orderType === 'dine_in' ? 'rgba(255,255,255,0.2)' : theme.primaryTint08,
                         }}
                       >
                         <UtensilsCrossed size={28} />
@@ -854,16 +905,16 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                       onClick={() => setOrderType('takeout')}
                       className="p-6 rounded-3xl border-2 text-left transition-all cursor-pointer flex flex-col items-center text-center gap-3 min-h-[160px] justify-center"
                       style={{
-                        backgroundColor: orderType === 'takeout' ? buttonColor : 'rgba(255,255,255,0.78)',
-                        borderColor: orderType === 'takeout' ? buttonColor : 'rgba(0,0,0,0.08)',
-                        color: orderType === 'takeout' ? buttonContrast : '#1c1917',
+                        backgroundColor: orderType === 'takeout' ? buttonColor : theme.cardBgSolid,
+                        borderColor: orderType === 'takeout' ? buttonColor : theme.cardBorder,
+                        color: orderType === 'takeout' ? buttonContrast : theme.text,
                       }}
                     >
                       <div
                         className="w-14 h-14 rounded-2xl flex items-center justify-center"
                         style={{
                           backgroundColor:
-                            orderType === 'takeout' ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.05)',
+                            orderType === 'takeout' ? 'rgba(255,255,255,0.2)' : theme.primaryTint08,
                         }}
                       >
                         <ShoppingBag size={28} />
@@ -878,7 +929,7 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                   {/* Quick Name & Optional Table/Pager Inputs */}
                   <div className="space-y-4 pt-2">
                     <div className="space-y-1.5">
-                      <label className="text-xs font-bold tracking-wide text-stone-700 block">
+                      <label className="text-xs font-bold tracking-wide block" style={{ color: theme.text }}>
                         {t.firstNameLabel} *
                       </label>
                       <input
@@ -887,14 +938,21 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
                         placeholder={t.firstNamePlaceholder}
-                        className="w-full min-h-[54px] px-4 rounded-2xl bg-white border border-black/12 text-lg font-semibold text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2"
-                        style={{ '--tw-ring-color': primaryColor } as React.CSSProperties}
+                        className={`w-full min-h-[54px] px-4 rounded-2xl border text-lg font-semibold focus:outline-none focus:ring-2 ${
+                          theme.isDark ? 'placeholder:text-white/40' : 'placeholder:text-stone-400'
+                        }`}
+                        style={{
+                          backgroundColor: theme.inputBg,
+                          borderColor: theme.inputBorder,
+                          color: theme.inputText,
+                          '--tw-ring-color': primaryColor,
+                        } as React.CSSProperties}
                       />
                     </div>
 
                     {(settings.askTableOrPager || orderType === 'dine_in') && (
                       <div className="space-y-1.5">
-                        <label className="text-xs font-bold tracking-wide text-stone-700 block">
+                        <label className="text-xs font-bold tracking-wide block" style={{ color: theme.text }}>
                           {t.tableOrPagerLabel}
                         </label>
                         <input
@@ -902,14 +960,21 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                           value={tableOrPager}
                           onChange={(e) => setTableOrPager(e.target.value)}
                           placeholder={t.tableOrPagerPlaceholder}
-                          className="w-full min-h-[48px] px-4 rounded-2xl bg-white/90 border border-black/10 text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2"
-                          style={{ '--tw-ring-color': primaryColor } as React.CSSProperties}
+                          className={`w-full min-h-[48px] px-4 rounded-2xl border text-base focus:outline-none focus:ring-2 ${
+                            theme.isDark ? 'placeholder:text-white/40' : 'placeholder:text-stone-400'
+                          }`}
+                          style={{
+                            backgroundColor: theme.inputBg,
+                            borderColor: theme.inputBorder,
+                            color: theme.inputText,
+                            '--tw-ring-color': primaryColor,
+                          } as React.CSSProperties}
                         />
                       </div>
                     )}
 
                     <div className="space-y-1.5">
-                      <label className="text-xs font-bold tracking-wide text-stone-700 block">
+                      <label className="text-xs font-bold tracking-wide block" style={{ color: theme.text }}>
                         {t.orderNoteLabel}
                       </label>
                       <input
@@ -917,8 +982,15 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                         value={orderNote}
                         onChange={(e) => setOrderNote(e.target.value)}
                         placeholder={t.orderNotePlaceholder}
-                        className="w-full min-h-[48px] px-4 rounded-2xl bg-white/90 border border-black/10 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2"
-                        style={{ '--tw-ring-color': primaryColor } as React.CSSProperties}
+                        className={`w-full min-h-[48px] px-4 rounded-2xl border text-sm focus:outline-none focus:ring-2 ${
+                          theme.isDark ? 'placeholder:text-white/40' : 'placeholder:text-stone-400'
+                        }`}
+                        style={{
+                          backgroundColor: theme.inputBg,
+                          borderColor: theme.inputBorder,
+                          color: theme.inputText,
+                          '--tw-ring-color': primaryColor,
+                        } as React.CSSProperties}
                       />
                     </div>
                   </div>
@@ -944,7 +1016,7 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
               {/* STEP 2: US TIP SCREEN */}
               {step === 'tip' && (
                 <div className="space-y-6">
-                  <p className="text-sm text-stone-600">{t.stepTipSubtitle}</p>
+                  <p className="text-sm" style={{ color: theme.textMuted }}>{t.stepTipSubtitle}</p>
 
                   {/* Primary 15% / 18% / 20% Cards */}
                   <div className="grid grid-cols-3 gap-3 sm:gap-4">
@@ -959,9 +1031,9 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                           onClick={() => setTipSelection(pct)}
                           className="min-h-[112px] p-4 rounded-3xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer"
                           style={{
-                            backgroundColor: isSelected ? buttonColor : 'rgba(255,255,255,0.85)',
-                            borderColor: isSelected ? buttonColor : 'rgba(0,0,0,0.08)',
-                            color: isSelected ? buttonContrast : '#1c1917',
+                            backgroundColor: isSelected ? buttonColor : theme.cardBgSolid,
+                            borderColor: isSelected ? buttonColor : theme.cardBorder,
+                            color: isSelected ? buttonContrast : theme.text,
                           }}
                         >
                           <span className="font-serif font-black text-2xl sm:text-3xl tabular-nums">{pct}%</span>
@@ -980,9 +1052,9 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                       onClick={() => setTipSelection('custom')}
                       className="min-h-[56px] px-4 rounded-2xl border-2 font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
                       style={{
-                        backgroundColor: tipSelection === 'custom' ? buttonColor : 'rgba(255,255,255,0.85)',
-                        borderColor: tipSelection === 'custom' ? buttonColor : 'rgba(0,0,0,0.08)',
-                        color: tipSelection === 'custom' ? buttonContrast : '#1c1917',
+                        backgroundColor: tipSelection === 'custom' ? buttonColor : theme.cardBgSolid,
+                        borderColor: tipSelection === 'custom' ? buttonColor : theme.cardBorder,
+                        color: tipSelection === 'custom' ? buttonContrast : theme.text,
                       }}
                     >
                       <span>{t.customTip} ({currency === 'USD' ? '$' : currency})</span>
@@ -997,7 +1069,7 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                       className="min-h-[56px] px-4 rounded-2xl border-2 font-bold text-sm flex items-center justify-center transition-all cursor-pointer"
                       style={{
                         backgroundColor: tipSelection === 'none' ? theme.text : theme.cardBgSolid,
-                        borderColor: tipSelection === 'none' ? theme.text : theme.primaryBorder,
+                        borderColor: tipSelection === 'none' ? theme.text : theme.cardBorder,
                         color: tipSelection === 'none' ? getContrastText(theme.text) : theme.textMuted,
                       }}
                     >
@@ -1009,9 +1081,13 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                     <motion.div
                       initial={{ opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="bg-white rounded-2xl p-4 border border-black/10 flex items-center gap-3"
+                      className="rounded-2xl p-4 border flex items-center gap-3"
+                      style={{
+                        backgroundColor: theme.inputBg,
+                        borderColor: theme.inputBorder,
+                      }}
                     >
-                      <span className="text-xl font-serif font-bold text-stone-500">
+                      <span className="text-xl font-serif font-bold" style={{ color: theme.textMuted }}>
                         {currency === 'USD' ? '$' : currency === 'EUR' ? '€' : 'R$'}
                       </span>
                       <input
@@ -1023,33 +1099,51 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                         value={customTipInput}
                         onChange={(e) => setCustomTipInput(e.target.value)}
                         placeholder={t.customTipPlaceholder}
-                        className="w-full text-2xl font-bold tabular-nums text-stone-900 bg-transparent focus:outline-none"
+                        className="w-full text-2xl font-bold tabular-nums bg-transparent focus:outline-none"
+                        style={{ color: theme.inputText }}
                       />
                     </motion.div>
                   )}
 
                   {/* Full Live Breakdown */}
-                  <div className="bg-white/80 rounded-3xl p-5 border border-black/8 space-y-2.5 text-sm">
-                    <div className="flex justify-between text-stone-600">
+                  <div
+                    className="rounded-3xl p-5 border space-y-2.5 text-sm"
+                    style={{
+                      backgroundColor: theme.cardBgSolid,
+                      borderColor: theme.cardBorder,
+                    }}
+                  >
+                    <div className="flex justify-between" style={{ color: theme.textMuted }}>
                       <span>{t.subtotal}</span>
-                      <span className="font-semibold tabular-nums text-stone-900">{formatMoney(subtotal, currency)}</span>
+                      <span className="font-semibold tabular-nums" style={{ color: theme.text }}>
+                        {formatMoney(subtotal, currency)}
+                      </span>
                     </div>
-                    <div className="flex justify-between text-stone-600">
+                    <div className="flex justify-between" style={{ color: theme.textMuted }}>
                       <span>
                         {t.salesTax} ({taxRate}%)
                       </span>
-                      <span className="font-semibold tabular-nums text-stone-900">{formatMoney(taxAmount, currency)}</span>
+                      <span className="font-semibold tabular-nums" style={{ color: theme.text }}>
+                        {formatMoney(taxAmount, currency)}
+                      </span>
                     </div>
-                    <div className="flex justify-between text-stone-600">
+                    <div className="flex justify-between" style={{ color: theme.textMuted }}>
                       <span>
                         {t.tip}
                         {tipPercent ? ` (${tipPercent}%)` : ''}
                       </span>
-                      <span className="font-semibold tabular-nums text-stone-900">{formatMoney(tipAmount, currency)}</span>
+                      <span className="font-semibold tabular-nums" style={{ color: theme.text }}>
+                        {formatMoney(tipAmount, currency)}
+                      </span>
                     </div>
-                    <div className="flex justify-between items-baseline pt-3 border-t border-black/10">
-                      <span className="font-serif font-extrabold text-xl text-stone-900">{t.total}</span>
-                      <span className="font-serif font-black text-3xl tabular-nums" style={{ color: primaryColor }}>
+                    <div
+                      className="flex justify-between items-baseline pt-3 border-t"
+                      style={{ borderColor: theme.primaryBorder }}
+                    >
+                      <span className="font-serif font-extrabold text-xl" style={{ color: theme.text }}>
+                        {t.total}
+                      </span>
+                      <span className="font-serif font-black text-3xl tabular-nums" style={{ color: theme.price }}>
                         {formatMoney(grandTotal, currency)}
                       </span>
                     </div>
@@ -1379,7 +1473,12 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                           type="button"
                           disabled={isUpdatingPayment}
                           onClick={handleCancelPaymentStep}
-                          className="w-full min-h-[44px] rounded-2xl bg-white/80 hover:bg-white border border-black/10 font-bold text-xs text-stone-700 active:scale-[0.98] transition-all cursor-pointer"
+                          className="w-full min-h-[44px] rounded-2xl border font-bold text-xs active:scale-[0.98] transition-all cursor-pointer"
+                          style={{
+                            backgroundColor: theme.cardBgSolid,
+                            borderColor: theme.primaryBorder,
+                            color: theme.text,
+                          }}
                         >
                           {t.cancelPayment}
                         </button>
@@ -1433,20 +1532,36 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                         </div>
                       )}
 
-                      <button
-                        type="button"
-                        disabled={isUpdatingPayment}
-                        onClick={() => setShowCounterView(false)}
-                        className="w-full min-h-[48px] rounded-2xl border font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
-                        style={{
-                          backgroundColor: theme.cardBgSolid,
-                          borderColor: theme.primaryBorder,
-                          color: theme.text,
-                        }}
-                      >
-                        <ArrowLeft size={15} />
-                        <span>{t.qrBackToQrPayment}</span>
-                      </button>
+                      {availableQrWallets.length > 0 ? (
+                        <button
+                          type="button"
+                          disabled={isUpdatingPayment}
+                          onClick={() => setShowCounterView(false)}
+                          className="w-full min-h-[48px] rounded-2xl border font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                          style={{
+                            backgroundColor: theme.cardBgSolid,
+                            borderColor: theme.primaryBorder,
+                            color: theme.text,
+                          }}
+                        >
+                          <ArrowLeft size={15} />
+                          <span>{t.qrBackToQrPayment}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={isUpdatingPayment}
+                          onClick={handleCancelPaymentStep}
+                          className="w-full min-h-[48px] rounded-2xl border font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                          style={{
+                            backgroundColor: theme.cardBgSolid,
+                            borderColor: theme.primaryBorder,
+                            color: theme.text,
+                          }}
+                        >
+                          <span>{t.cancelPayment}</span>
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1534,7 +1649,14 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                     >
                       <span
                         style={{
-                          color: confirmedOrder.paymentStatus === 'manual_verification' ? '#b45309' : '#15803d',
+                          color:
+                            confirmedOrder.paymentStatus === 'manual_verification'
+                              ? theme.isDark
+                                ? '#fbbf24'
+                                : '#b45309'
+                              : theme.isDark
+                                ? '#4ade80'
+                                : '#15803d',
                         }}
                       >
                         {confirmedOrder.paymentStatus === 'manual_verification'
@@ -1549,7 +1671,10 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
 
                   {/* Dual 80mm Printing Status */}
                   <div className="w-full max-w-sm space-y-2.5 relative z-10">
-                    <div className="flex items-center justify-center gap-2 text-xs font-semibold text-stone-600">
+                    <div
+                      className="flex items-center justify-center gap-2 text-xs font-semibold"
+                      style={{ color: theme.textMuted }}
+                    >
                       <Printer size={15} />
                       <span>{isPrinting ? t.printingReceipts : t.receiptsPrinted}</span>
                     </div>
@@ -1558,7 +1683,12 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowReceiptPreview(true)}
-                        className="w-full min-h-[46px] px-4 rounded-2xl bg-white hover:bg-stone-50 border border-black/12 text-xs font-bold text-stone-800 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                        className="w-full min-h-[46px] px-4 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer"
+                        style={{
+                          backgroundColor: theme.cardBgSolid,
+                          borderColor: theme.primaryBorder,
+                          color: theme.text,
+                        }}
                       >
                         <Printer size={15} />
                         <span>{t.previewPrintReceipts}</span>
@@ -1577,7 +1707,7 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                       <span>{t.startNewOrder}</span>
                     </button>
                     {!showReceiptPreview && (
-                      <p className="text-xs text-stone-500 tabular-nums">
+                      <p className="text-xs tabular-nums" style={{ color: theme.textMuted }}>
                         {t.autoResetNotice(autoResetCountdown)}
                       </p>
                     )}
@@ -1615,7 +1745,7 @@ export const TotemCheckoutModal: React.FC<TotemCheckoutModalProps> = ({
                       <h3 className="font-serif font-bold text-lg" style={{ color: theme.text }}>
                         Dual 80mm Thermal Tickets
                       </h3>
-                      <p className="text-xs text-stone-500">
+                      <p className="text-xs" style={{ color: theme.textMuted }}>
                         Via 1: Customer Receipt · Via 2: Kitchen / Counter Ticket
                       </p>
                     </div>

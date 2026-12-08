@@ -171,11 +171,24 @@ export function buildTotemQrTestUrl(
 
 export function getAvailableTotemQrWallets(settings: Settings): TotemQrOnlyMethod[] {
   const wallets: TotemQrOnlyMethod[] = [];
-  if (sanitizeVenmoUsername(settings.venmoUsername)) wallets.push('venmo');
-  if (sanitizePaypalUsername(settings.paypalMeUsername)) wallets.push('paypal');
-  if (sanitizeCashAppTag(settings.cashAppTag)) wallets.push('cashapp');
-  if (sanitizePixKey(settings.pixKey)) wallets.push('pix');
-  if (wallets.length === 0) {
+  const hasVenmo = Boolean(sanitizeVenmoUsername(settings.venmoUsername));
+  const hasPaypal = Boolean(sanitizePaypalUsername(settings.paypalMeUsername));
+  const hasCashApp = Boolean(sanitizeCashAppTag(settings.cashAppTag));
+  const hasPix = Boolean(sanitizePixKey(settings.pixKey));
+
+  if (settings.venmoEnabled !== false && hasVenmo) wallets.push('venmo');
+  if (settings.paypalEnabled !== false && hasPaypal) wallets.push('paypal');
+  if (settings.cashAppEnabled !== false && hasCashApp) wallets.push('cashapp');
+  if (settings.pixEnabled !== false && hasPix) wallets.push('pix');
+
+  const anyConfigured = hasVenmo || hasPaypal || hasCashApp || hasPix;
+  const anyExplicitlyDisabled =
+    settings.venmoEnabled === false ||
+    settings.paypalEnabled === false ||
+    settings.cashAppEnabled === false ||
+    settings.pixEnabled === false;
+
+  if (wallets.length === 0 && !anyConfigured && !anyExplicitlyDisabled) {
     return ['venmo', 'paypal', 'cashapp'];
   }
   return wallets;

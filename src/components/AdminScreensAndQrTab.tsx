@@ -94,6 +94,8 @@ export const AdminScreensAndQrTab: React.FC<AdminScreensAndQrTabProps> = ({
   const primaryColor = settings?.primaryColor || '#865d39';
   const buttonColor = settings?.buttonColor?.trim() || primaryColor;
   const buttonContrast = getContrastText(buttonColor);
+  const isDark = Boolean(settings?.darkMode);
+  const darkAccentOnLight = buttonContrast === '#ffffff' ? buttonColor : '#1c1917';
 
   const profiles: DisplayProfile[] = useMemo(
     () => (Array.isArray(settings.displayProfiles) ? settings.displayProfiles : []),
@@ -226,7 +228,7 @@ export const AdminScreensAndQrTab: React.FC<AdminScreensAndQrTabProps> = ({
       subtitle: 'Tela principal na loja para o cliente montar e pagar o pedido',
       url: `${origin}/`,
       badge: 'CLIENTE · LOJA',
-      accentBg: primaryColor,
+      accentBg: buttonColor,
       icon: Monitor,
       onOpen: () => {
         window.history.pushState({}, '', '/');
@@ -292,24 +294,45 @@ export const AdminScreensAndQrTab: React.FC<AdminScreensAndQrTabProps> = ({
   return (
     <div className="max-w-6xl space-y-8 pb-12">
       {/* Header */}
-      <div className="border-b border-gray-200/60 pb-5">
-        <h1 className="text-3xl font-serif font-black" style={{ color: primaryColor }}>
+      <div
+        className={`pb-5 border-b ${
+          isDark
+            ? 'border-white/15 bg-black/45 backdrop-blur-md rounded-3xl p-6 border'
+            : 'border-gray-200/60'
+        }`}
+      >
+        <h1
+          className="text-3xl font-serif font-black"
+          style={{ color: isDark ? '#ffffff' : primaryColor }}
+        >
           Telas, Monitores & QR Codes
         </h1>
-        <p className="text-sm text-black font-semibold opacity-70 mt-1">
+        <p
+          className={`text-sm font-semibold mt-1 ${
+            isDark ? 'text-stone-200' : 'text-black opacity-70'
+          }`}
+        >
           Acesse e baixe todos os 4 links/QR Codes do sistema, cadastre múltiplos monitores de tamanhos diferentes e ative a trava de segurança da tela cheia.
         </p>
       </div>
 
       {/* SECTION 1: ALL 4 SYSTEM LINKS & QR CODES */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
+        <div
+          className={`flex items-center justify-between flex-wrap gap-2 ${
+            isDark ? 'bg-black/45 backdrop-blur-md rounded-2xl px-5 py-4 border border-white/15' : ''
+          }`}
+        >
           <div>
-            <h2 className="text-xl font-serif font-black text-stone-900 flex items-center gap-2">
-              <QrCode size={22} style={{ color: primaryColor }} />
+            <h2
+              className={`text-xl font-serif font-black flex items-center gap-2 ${
+                isDark ? 'text-white!' : 'text-stone-900'
+              }`}
+            >
+              <QrCode size={22} style={{ color: isDark ? '#f5f0ea' : darkAccentOnLight }} />
               Central de Acessos & QR Codes (4 Telas Principais)
             </h2>
-            <p className="text-xs text-stone-600 font-medium">
+            <p className={`text-xs font-medium mt-0.5 ${isDark ? 'text-stone-200' : 'text-stone-600'}`}>
               Envie para os funcionários apenas o link/QR da Cozinha ou do Caixa — o Painel Admin permanece restrito ao dono.
             </p>
           </div>
@@ -319,16 +342,17 @@ export const AdminScreensAndQrTab: React.FC<AdminScreensAndQrTabProps> = ({
           {coreScreens.map((scr) => {
             const Icon = scr.icon;
             const svgId = `core-qr-svg-${scr.id}`;
+            const accentText = getContrastText(scr.accentBg);
             return (
               <div
                 key={scr.id}
-                className="rounded-3xl bg-white/90 border border-stone-200 shadow-sm p-5 flex flex-col justify-between gap-4"
+                className="rounded-3xl bg-white/95 border border-stone-200 shadow-sm p-5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div
-                      className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-xs"
-                      style={{ backgroundColor: scr.accentBg }}
+                      className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-xs"
+                      style={{ backgroundColor: scr.accentBg, color: accentText }}
                     >
                       <Icon size={20} />
                     </div>
@@ -386,8 +410,8 @@ export const AdminScreensAndQrTab: React.FC<AdminScreensAndQrTabProps> = ({
                   <button
                     type="button"
                     onClick={scr.onOpen}
-                    className="w-full py-2 px-3 rounded-xl text-white text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer hover:brightness-110 transition-all"
-                    style={{ backgroundColor: scr.accentBg }}
+                    className="w-full py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer hover:brightness-110 transition-all"
+                    style={{ backgroundColor: scr.accentBg, color: accentText }}
                   >
                     <ExternalLink size={13} /> Abrir esta Tela
                   </button>
@@ -399,13 +423,13 @@ export const AdminScreensAndQrTab: React.FC<AdminScreensAndQrTabProps> = ({
       </section>
 
       {/* SECTION 2: MULTI-MONITOR PROFILES (TOTEM, CASHIER, KITCHEN) */}
-      <section className="rounded-3xl bg-white/90 border border-stone-200 shadow-sm p-6 space-y-6">
+      <section className="rounded-3xl bg-white/95 border border-stone-200 shadow-sm p-6 space-y-6">
         <div className="border-b border-stone-200 pb-4">
           <span className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-800">
             Adaptação Automática por Aparelho
           </span>
           <h2 className="text-xl font-serif font-black text-stone-900 flex items-center gap-2 mt-0.5">
-            <Tv size={22} style={{ color: primaryColor }} />
+            <Tv size={22} style={{ color: darkAccentOnLight }} />
             Cadastrar Monitores & Tamanhos de Tela (iPad até TV 55&quot;)
           </h2>
           <p className="text-xs text-stone-600 font-medium mt-1">
@@ -442,7 +466,7 @@ export const AdminScreensAndQrTab: React.FC<AdminScreensAndQrTabProps> = ({
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
                 placeholder='Ex: Totem 1 (32" Vertical) ou iPad Balcão'
-                className="w-full p-2.5 rounded-xl border border-stone-300 bg-white text-sm font-semibold"
+                className="w-full p-2.5 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 text-sm font-semibold"
               />
             </div>
 
@@ -561,7 +585,7 @@ export const AdminScreensAndQrTab: React.FC<AdminScreensAndQrTabProps> = ({
                   max={160}
                   value={formScale}
                   onChange={(e) => setFormScale(parseInt(e.target.value, 10) || 100)}
-                  className="w-16 p-1.5 rounded-lg border border-stone-300 bg-white text-xs font-black text-center"
+                  className="w-16 p-1.5 rounded-lg border border-stone-300 bg-white text-stone-900 text-xs font-black text-center"
                 />
               </div>
             </div>
@@ -764,7 +788,7 @@ export const AdminScreensAndQrTab: React.FC<AdminScreensAndQrTabProps> = ({
                 value={exitPasswordDraft}
                 onChange={(e) => setExitPasswordDraft(e.target.value)}
                 placeholder="Deixe vazio para usar a senha do Admin"
-                className="flex-1 p-2.5 rounded-xl border border-stone-300 bg-white text-sm"
+                className="flex-1 p-2.5 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 text-sm"
               />
               <button
                 type="button"

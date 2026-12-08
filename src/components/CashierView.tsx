@@ -1531,15 +1531,17 @@ export const CashierView: React.FC<CashierViewProps> = ({
                     <div className="grid grid-cols-3 gap-1.5">
                       {(
                         [
-                          { id: 'card', label: t.payCard, icon: CreditCard },
-                          { id: 'cash', label: t.payCash, icon: Banknote },
-                          { id: 'pix', label: 'PIX', icon: QrCode },
-                          { id: 'venmo', label: 'Venmo', icon: Smartphone },
-                          { id: 'paypal', label: 'PayPal', icon: Smartphone },
-                          { id: 'cashapp', label: 'Cash App', icon: Smartphone },
-                          { id: 'zelle', label: 'Zelle', icon: Smartphone },
+                          { id: 'card', label: t.payCard, icon: CreditCard, enabled: true },
+                          { id: 'cash', label: t.payCash, icon: Banknote, enabled: true },
+                          { id: 'pix', label: 'PIX', icon: QrCode, enabled: settings.pixEnabled !== false },
+                          { id: 'venmo', label: 'Venmo', icon: Smartphone, enabled: settings.venmoEnabled !== false },
+                          { id: 'paypal', label: 'PayPal', icon: Smartphone, enabled: settings.paypalEnabled !== false },
+                          { id: 'cashapp', label: 'Cash App', icon: Smartphone, enabled: settings.cashAppEnabled !== false },
+                          { id: 'zelle', label: 'Zelle', icon: Smartphone, enabled: true },
                         ] as const
-                      ).map(({ id, label, icon: Icon }) => {
+                      )
+                        .filter((opt) => opt.enabled)
+                        .map(({ id, label, icon: Icon }) => {
                         const active = paymentMethod === id;
                         return (
                           <button
