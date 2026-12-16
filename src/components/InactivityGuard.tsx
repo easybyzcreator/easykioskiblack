@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Clock, RotateCcw } from 'lucide-react';
 import { getKioskDict, KioskLanguage } from '../utils/kioskI18n';
 import { getContrastText } from '../utils/orderUtils';
-
 import { getBrandTheme } from '../utils/brandTheme';
 
 interface InactivityGuardProps {
@@ -14,6 +13,7 @@ interface InactivityGuardProps {
   buttonColor?: string;
   glassColor?: string;
   textColor?: string;
+  darkMode?: boolean;
   language: KioskLanguage;
   onResetKiosk: () => void;
 }
@@ -26,11 +26,12 @@ export const InactivityGuard: React.FC<InactivityGuardProps> = ({
   buttonColor,
   glassColor = '#ffffff',
   textColor = '#000000',
+  darkMode = false,
   language,
   onResetKiosk,
 }) => {
   const t = getKioskDict(language);
-  const theme = getBrandTheme({ primaryColor, buttonColor, glassColor, textColor });
+  const theme = getBrandTheme({ primaryColor, buttonColor, glassColor, textColor, darkMode });
   const [showPrompt, setShowPrompt] = useState(false);
   const [remaining, setRemaining] = useState(countdownSeconds);
 
@@ -80,12 +81,15 @@ export const InactivityGuard: React.FC<InactivityGuardProps> = ({
       }
     };
 
-    const events: (keyof WindowEventMap)[] = ['pointerdown', 'touchstart', 'keydown', 'scroll'];
-    events.forEach((evt) => window.addEventListener(evt, handleUserActivity, { passive: true }));
+    const windowEvents: (keyof WindowEventMap)[] = ['pointerdown', 'touchstart', 'keydown', 'wheel'];
+    windowEvents.forEach((evt) => window.addEventListener(evt, handleUserActivity, { passive: true }));
+    // Capture scroll events from both window and scrollable modal containers
+    document.addEventListener('scroll', handleUserActivity, { passive: true, capture: true });
 
     return () => {
       clearTimers();
-      events.forEach((evt) => window.removeEventListener(evt, handleUserActivity));
+      windowEvents.forEach((evt) => window.removeEventListener(evt, handleUserActivity));
+      document.removeEventListener('scroll', handleUserActivity, true);
     };
   }, [enabled, timeoutSeconds, countdownSeconds]);
 
@@ -124,6 +128,23 @@ export const InactivityGuard: React.FC<InactivityGuardProps> = ({
     onResetKiosk();
   };
 
+  // Guaranteed crisp contrast for both Dark Mode and Light Mode
+  const isDark = theme.isDark;
+  const modalSurfaceBg = isDark ? 'rgba(20, 16, 14, 0.96)' : 'rgba(255, 255, 255, 0.97)';
+  const modalBorderColor = isDark ? 'rgba(255, 245, 230, 0.24)' : 'rgba(28, 25, 23, 0.14)';
+  const circleBg = isDark ? 'rgba(255, 255, 255, 0.09)' : '#f5f2ed';
+  const circleBorder = isDark ? 'rgba(255, 245, 230, 0.22)' : 'rgba(28, 25, 23, 0.12)';
+  const circleTextColor = isDark
+    ? '#ffffff'
+    : getContrastText(theme.buttonBg) === '#000000'
+      ? '#532e18'
+      : theme.buttonBg;
+  const titleColor = isDark ? '#f8f5f0' : '#1c1917';
+  const descColor = isDark ? 'rgba(248, 245, 240, 0.84)' : '#44403c';
+  const secondaryBtnBg = isDark ? 'rgba(255, 255, 255, 0.11)' : '#f5f5f4';
+  const secondaryBtnBorder = isDark ? 'rgba(255, 245, 230, 0.28)' : 'rgba(28, 25, 23, 0.18)';
+  const secondaryBtnText = isDark ? '#f8f5f0' : '#1c1917';
+
   return (
     <AnimatePresence>
       {showPrompt && (
@@ -132,7 +153,7 @@ export const InactivityGuard: React.FC<InactivityGuardProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-black/55 backdrop-blur-md"
+            className="absolute inset-0 bg-black/65 backdrop-blur-md"
           />
 
           <motion.div
@@ -142,23 +163,23 @@ export const InactivityGuard: React.FC<InactivityGuardProps> = ({
             transition={{ type: 'spring', stiffness: 320, damping: 26 }}
             className="relative w-full max-w-md totem-modal-enlarged backdrop-blur-2xl rounded-[32px] p-8 shadow-2xl border text-center space-y-6"
             style={{
-              backgroundColor: theme.modalBg,
-              borderColor: theme.primaryBorder,
-              color: theme.text,
+              backgroundColor: modalSurfaceBg,
+              borderColor: modalBorderColor,
+              color: titleColor,
               '--totem-base-max-w': '28rem',
             } as React.CSSProperties}
           >
             <div
               className="mx-auto w-20 h-20 rounded-full shadow-inner border flex flex-col items-center justify-center"
               style={{
-                backgroundColor: theme.cardBgSolid,
-                borderColor: theme.primaryBorder,
+                backgroundColor: circleBg,
+                borderColor: circleBorder,
               }}
             >
-              <Clock size={18} style={{ color: theme.primary }} />
+              <Clock size={18} style={{ color: circleTextColor }} />
               <span
                 className="text-3xl font-serif font-black tabular-nums leading-none mt-0.5"
-                style={{ color: theme.primary }}
+                style={{ color: circleTextColor }}
               >
                 {remaining}
               </span>
@@ -167,11 +188,11 @@ export const InactivityGuard: React.FC<InactivityGuardProps> = ({
             <div className="space-y-2">
               <h2
                 className="text-2xl sm:text-3xl font-serif font-extrabold"
-                style={{ color: theme.text }}
+                style={{ color: titleColor }}
               >
                 {t.stillOrderingTitle}
               </h2>
-              <p className="text-sm leading-relaxed" style={{ color: theme.textMuted }}>
+              <p className="text-sm font-medium leading-relaxed" style={{ color: descColor }}>
                 {t.stillOrderingDesc}
               </p>
             </div>
@@ -180,7 +201,7 @@ export const InactivityGuard: React.FC<InactivityGuardProps> = ({
               <button
                 type="button"
                 onClick={handleKeepOrdering}
-                className="w-full min-h-[56px] rounded-2xl font-bold text-base shadow-xl active:scale-[0.98] transition-all cursor-pointer"
+                className="w-full min-h-[56px] rounded-2xl font-bold text-base shadow-xl active:scale-[0.98] transition-all cursor-pointer hover:brightness-110"
                 style={{ backgroundColor: theme.buttonBg, color: theme.buttonContrast }}
               >
                 {t.keepOrderingBtn}
@@ -189,11 +210,11 @@ export const InactivityGuard: React.FC<InactivityGuardProps> = ({
               <button
                 type="button"
                 onClick={handleStartOver}
-                className="w-full min-h-[48px] rounded-2xl border font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer"
+                className="w-full min-h-[48px] rounded-2xl border font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer hover:brightness-110"
                 style={{
-                  backgroundColor: theme.cardBgSolid,
-                  borderColor: theme.primaryBorder,
-                  color: theme.text,
+                  backgroundColor: secondaryBtnBg,
+                  borderColor: secondaryBtnBorder,
+                  color: secondaryBtnText,
                 }}
               >
                 <RotateCcw size={15} />

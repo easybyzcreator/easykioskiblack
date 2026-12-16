@@ -12,12 +12,14 @@
 
 html {
   background-color: var(--surface-color, #ffffff);
+  overscroll-behavior-y: none;
 }
 
 body {
   font-family: 'Lora', Georgia, serif;
   color: var(--text-color, #000000);
   background-color: transparent;
+  overscroll-behavior-y: none;
 }
 
 input, textarea, select {

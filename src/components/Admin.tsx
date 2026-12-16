@@ -6693,7 +6693,10 @@ export default function Admin({
                           toast.success('Link Mobile Pickup copiado!');
                           setTimeout(() => setCopiedMobileLink(false), 2000);
                         }}
-                        className="w-full sm:w-auto px-5 py-3 rounded-xl font-bold transition-all uppercase tracking-wider text-xs active:scale-95 text-center cursor-pointer border border-black/10 hover:bg-black/5 whitespace-nowrap"
+                        className={cn(
+                          "w-full sm:w-auto px-5 py-3 rounded-xl font-bold transition-all uppercase tracking-wider text-xs active:scale-95 text-center cursor-pointer border whitespace-nowrap",
+                          isDarkTheme ? "border-white/20 hover:bg-white/10" : "border-black/15 hover:bg-black/5"
+                        )}
                         style={{ color: isDarkTheme ? (settings?.primaryColor || '#f5f0ea') : activeTextOnLight }}
                       >
                         {copiedMobileLink ? 'COPIADO!' : 'COPIAR LINK'}
@@ -6744,11 +6747,11 @@ export default function Admin({
                           toast.error('Não foi possível baixar o QR Code.');
                         }
                       }}
-                      className="w-full py-2 px-4 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 cursor-pointer text-black shadow-sm"
-                      style={{ backgroundColor: '#efedea', color: '#000000' }}
+                      className="w-full py-2.5 px-4 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 cursor-pointer shadow-sm"
+                      style={{ backgroundColor: activeBtnColor, color: activeBtnContrast }}
                     >
-                      <Download size={14} className="text-black" />
-                      <span className="text-black">Baixar QR Code (PNG)</span>
+                      <Download size={14} style={{ color: activeBtnContrast }} />
+                      <span style={{ color: activeBtnContrast }}>Baixar QR Code (PNG)</span>
                     </button>
                   </div>
                 </div>
@@ -6768,7 +6771,10 @@ export default function Admin({
                       </div>
                       <button 
                         onClick={copyLink}
-                        className="w-full sm:w-auto px-5 py-3 rounded-xl font-bold transition-all uppercase tracking-wider text-xs active:scale-95 text-center cursor-pointer border border-white/10 hover:bg-white/5 whitespace-nowrap"
+                        className={cn(
+                          "w-full sm:w-auto px-5 py-3 rounded-xl font-bold transition-all uppercase tracking-wider text-xs active:scale-95 text-center cursor-pointer border whitespace-nowrap",
+                          isDarkTheme ? "border-white/20 hover:bg-white/10" : "border-black/15 hover:bg-black/5"
+                        )}
                         style={{ color: isDarkTheme ? (settings?.primaryColor || '#f5f0ea') : activeTextOnLight }}
                       >
                         {copied ? 'COPIADO!' : 'COPIAR LINK'}
@@ -6813,11 +6819,11 @@ export default function Admin({
                           window.open(`https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(appLink)}`, '_blank');
                         }
                       }}
-                      className="w-full py-2 px-4 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 cursor-pointer text-black shadow-sm"
-                      style={{ backgroundColor: '#efedea', color: '#000000' }}
+                      className="w-full py-2.5 px-4 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 cursor-pointer shadow-sm"
+                      style={{ backgroundColor: activeBtnColor, color: activeBtnContrast }}
                     >
-                      <Download size={14} className="text-black" />
-                      <span className="text-black">Baixar QR Code</span>
+                      <Download size={14} style={{ color: activeBtnContrast }} />
+                      <span style={{ color: activeBtnContrast }}>Baixar QR Code</span>
                     </button>
                   </div>
                 </div>

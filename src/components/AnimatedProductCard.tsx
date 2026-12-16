@@ -30,6 +30,8 @@ export const AnimatedProductCard: React.FC<AnimatedProductCardProps> = ({
   getContrastText,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
+  const wasDraggedRef = useRef(false);
   const [pointerPos, setPointerPos] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
 
@@ -55,8 +57,21 @@ export const AnimatedProductCard: React.FC<AnimatedProductCardProps> = ({
               Boolean(product.allowedSides && product.allowedSides.length > 0)))
         );
 
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    pointerDownPosRef.current = { x: e.clientX, y: e.clientY };
+    wasDraggedRef.current = false;
+  };
+
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
+    if (pointerDownPosRef.current) {
+      const dx = Math.abs(e.clientX - pointerDownPosRef.current.x);
+      const dy = Math.abs(e.clientY - pointerDownPosRef.current.y);
+      if (dx > 10 || dy > 10) {
+        wasDraggedRef.current = true;
+      }
+    }
+    // Only run 3D hover parallax for desktop mouse pointers (never touch drags while scrolling)
+    if (e.pointerType !== 'mouse' || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
@@ -64,25 +79,33 @@ export const AnimatedProductCard: React.FC<AnimatedProductCardProps> = ({
   };
 
   return (
-    <motion.div
+    <div
       ref={cardRef}
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-24px' }}
-      whileTap={{ scale: 0.985 }}
-      onPointerEnter={() => setIsHovered(true)}
+      onPointerDown={handlePointerDown}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') setIsHovered(true);
+      }}
       onPointerLeave={() => {
         setIsHovered(false);
         setPointerPos({ x: 0, y: 0 });
+        pointerDownPosRef.current = null;
       }}
       onPointerMove={handlePointerMove}
+      onPointerCancel={() => {
+        pointerDownPosRef.current = null;
+        wasDraggedRef.current = false;
+      }}
       onClick={(e) => {
+        if (wasDraggedRef.current) {
+          wasDraggedRef.current = false;
+          return;
+        }
         if ((e.target as HTMLElement).closest('.cart-button-area')) {
           return;
         }
         onSelectProduct(product);
       }}
-      className="backdrop-blur-md rounded-[28px] p-3.5 sm:p-4 border transition-all duration-300 flex flex-col justify-between cursor-pointer w-full group relative overflow-visible"
+      className="backdrop-blur-md rounded-[28px] p-3.5 sm:p-4 border transition-all duration-200 flex flex-col justify-between cursor-pointer w-full group relative overflow-visible active:scale-[0.985] touch-pan-y select-none"
       style={{
         perspective: 1200,
         backgroundColor: theme.cardBg,
@@ -94,24 +117,23 @@ export const AnimatedProductCard: React.FC<AnimatedProductCardProps> = ({
             : '0 4px 24px rgba(0, 0, 0, 0.05)',
       }}
     >
-      {/* Featured Product Photo — Borderless 3D Floating Motion with Soft Rounded Corners */}
+      {/* Featured Product Photo — Smooth Hover Motion without Scroll Jank */}
       <div
         className="relative w-full aspect-[4/3] mb-3.5 flex items-center justify-center overflow-visible"
         style={{ perspective: 1000 }}
       >
         <motion.div
           animate={{
-            rotateY: isHovered ? pointerPos.x * 24 : 0,
-            rotateX: isHovered ? -pointerPos.y * 24 : 4,
-            y: isHovered ? -14 : -4,
-            scale: isHovered ? 1.07 : 1,
+            rotateY: isHovered ? pointerPos.x * 20 : 0,
+            rotateX: isHovered ? -pointerPos.y * 20 : 0,
+            y: isHovered ? -10 : 0,
+            scale: isHovered ? 1.05 : 1,
           }}
-          transition={{ type: 'spring', stiffness: 260, damping: 20, mass: 0.8 }}
+          transition={{ type: 'spring', stiffness: 280, damping: 22, mass: 0.8 }}
           style={{
-            transformStyle: 'preserve-3d',
             filter: isHovered
-              ? `drop-shadow(0 22px 24px ${theme.primaryShadow})`
-              : 'drop-shadow(0 12px 16px rgba(0, 0, 0, 0.16))',
+              ? `drop-shadow(0 18px 22px ${theme.primaryShadow})`
+              : 'drop-shadow(0 10px 14px rgba(0, 0, 0, 0.16))',
           }}
           className="relative w-full h-full flex items-center justify-center z-10"
         >
@@ -119,6 +141,7 @@ export const AnimatedProductCard: React.FC<AnimatedProductCardProps> = ({
             src={product.image}
             alt={product.title}
             referrerPolicy="no-referrer"
+            draggable={false}
             className="w-full h-full object-cover rounded-[22px] select-none pointer-events-none"
             loading="lazy"
           />
@@ -294,6 +317,6 @@ export const AnimatedProductCard: React.FC<AnimatedProductCardProps> = ({
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };

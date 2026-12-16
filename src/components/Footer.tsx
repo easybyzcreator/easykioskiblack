@@ -8,11 +8,13 @@ interface FooterProps {
   settings?: Settings;
   onOpenAdmin?: () => void;
   hideActionButtons?: boolean;
+  disableExternalLinks?: boolean;
 }
 
 export default function Footer({
   settings,
   hideActionButtons = false,
+  disableExternalLinks = false,
 }: FooterProps) {
   const theme = getBrandTheme(settings);
   const primaryColor = theme.primary;
@@ -29,6 +31,37 @@ export default function Footer({
   const btn2Image = settings?.footerBtn2Image || '';
 
   const showButtonsBlock = !hideActionButtons && (btn1Enabled || btn2Enabled);
+
+  const attributionContent = (
+    <>
+      <p
+        className="text-[10px] tracking-[0.2em] font-sans font-bold uppercase group-hover:opacity-80 transition-opacity"
+        style={{ color: primaryColor }}
+      >
+        DEVELOPED BY
+      </p>
+      <motion.div
+        role="img"
+        aria-label="EasyByz Logo"
+        className="h-[158px] w-[158px] transition-colors duration-300"
+        style={{
+          backgroundColor: primaryColor,
+          WebkitMaskImage: 'url("/easybyz-footer-logo.png")',
+          maskImage: 'url("/easybyz-footer-logo.png")',
+          WebkitMaskRepeat: 'no-repeat',
+          maskRepeat: 'no-repeat',
+          WebkitMaskPosition: 'center',
+          maskPosition: 'center',
+          WebkitMaskSize: 'contain',
+          maskSize: 'contain',
+        }}
+        initial={{ scale: 0.95 }}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+      />
+    </>
+  );
 
   return (
     <footer className="w-full py-8 flex flex-col items-center justify-center gap-4 mt-auto px-4">
@@ -81,40 +114,21 @@ export default function Footer({
         </div>
       )}
 
-      <a
-        href="https://easybyzcreator.com"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group mt-1 flex flex-col items-center cursor-pointer"
-        title="Easy Byz Creator"
-      >
-        <p
-          className="text-[10px] tracking-[0.2em] font-sans font-bold uppercase group-hover:opacity-80 transition-opacity"
-          style={{ color: primaryColor }}
+      {disableExternalLinks ? (
+        <div className="group mt-1 flex flex-col items-center select-none pointer-events-none">
+          {attributionContent}
+        </div>
+      ) : (
+        <a
+          href="https://easybyzcreator.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group mt-1 flex flex-col items-center cursor-pointer"
+          title="Easy Byz Creator"
         >
-          DEVELOPED BY
-        </p>
-        <motion.div
-          role="img"
-          aria-label="EasyByz Logo"
-          className="h-[158px] w-[158px] transition-colors duration-300"
-          style={{
-            backgroundColor: primaryColor,
-            WebkitMaskImage: 'url("/easybyz-footer-logo.png")',
-            maskImage: 'url("/easybyz-footer-logo.png")',
-            WebkitMaskRepeat: 'no-repeat',
-            maskRepeat: 'no-repeat',
-            WebkitMaskPosition: 'center',
-            maskPosition: 'center',
-            WebkitMaskSize: 'contain',
-            maskSize: 'contain',
-          }}
-          initial={{ scale: 0.95 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ duration: 0.4, ease: 'easeOut' }}
-        />
-      </a>
+          {attributionContent}
+        </a>
+      )}
 
       {/* Modal de exibição da imagem 1080x1350 (proporção 4:5) */}
       <AnimatePresence>

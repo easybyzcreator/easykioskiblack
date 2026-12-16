@@ -13,7 +13,7 @@ import { Toaster, toast } from 'sonner';
 import { Lock, Maximize2 } from 'lucide-react';
 import { DEFAULT_TOTEM_SETTINGS, ensureInitialCatalogSeed } from './services/catalogSeedService';
 import { getBrandTheme } from './utils/brandTheme';
-import { getDisplayZoomStyle, resolveActiveDisplayProfile } from './utils/displayProfiles';
+import { resolveActiveDisplayProfile } from './utils/displayProfiles';
 import { sanitizePixKey } from './utils/pixPayload';
 import {
   sanitizeCashAppTag,
@@ -88,6 +88,7 @@ export default function App() {
   const [totemExitLocked, setTotemExitLocked] = useState(false);
   const [totemExitPasswordInput, setTotemExitPasswordInput] = useState('');
   const wasInFullscreenRef = useRef(false);
+  const fullscreenEnteredAtRef = useRef<number>(0);
   const routeRef = useRef<AppRoute>('kiosk');
   const lockEnabledRef = useRef<boolean>(false);
 
@@ -99,14 +100,21 @@ export default function App() {
     if (!isProtectedFullscreenRoute(route)) {
       setTotemExitLocked(false);
       wasInFullscreenRef.current = false;
+      fullscreenEnteredAtRef.current = 0;
     } else if (document.fullscreenElement) {
       wasInFullscreenRef.current = true;
+      if (!fullscreenEnteredAtRef.current) {
+        fullscreenEnteredAtRef.current = Date.now();
+      }
     }
   }, [route]);
 
   useEffect(() => {
-    // Active by default unless explicitly disabled in Admin
-    lockEnabledRef.current = settings.totemFullscreenPasswordLock !== false;
+    // Opt-in only: must be explicitly enabled in Admin so normal scrolling/tapping never triggers a lock screen
+    lockEnabledRef.current = settings.totemFullscreenPasswordLock === true;
+    if (!lockEnabledRef.current) {
+      setTotemExitLocked(false);
+    }
   }, [settings.totemFullscreenPasswordLock]);
 
   useEffect(() => {
@@ -116,10 +124,17 @@ export default function App() {
       setIsFullscreen(nowFull);
       if (nowFull && isProtectedFullscreenRoute(routeRef.current)) {
         wasInFullscreenRef.current = true;
+        fullscreenEnteredAtRef.current = Date.now();
         setTotemExitLocked(false);
       } else if (!nowFull && wasInFullscreenRef.current && isProtectedFullscreenRoute(routeRef.current)) {
+        const heldMs = Date.now() - fullscreenEnteredAtRef.current;
         wasInFullscreenRef.current = false;
-        if (lockEnabledRef.current) {
+        fullscreenEnteredAtRef.current = 0;
+
+        // Ignore transient drops (iframe rejection, touch keyboard focus on an input/select, or <1.2s session)
+        const activeTag = document.activeElement?.tagName?.toLowerCase();
+        const isTypingInField = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select';
+        if (lockEnabledRef.current && heldMs >= 1200 && !isTypingInField) {
           setTotemExitPasswordInput('');
           setTotemExitLocked(true);
         }
@@ -305,15 +320,25 @@ export default function App() {
       root.setProperty('--price-color', theme.price);
       root.setProperty('--details-color', theme.details);
 
-      // Sync html background so mobile safe areas and overscroll never flash white (keep body transparent so fixed background image always shows)
-      document.documentElement.style.backgroundColor = theme.surfaceBg;
-      document.body.style.backgroundColor = 'transparent';
-
       // Sync mobile browser top status bar & bottom navigation bar to the configured Button Color
       const mobileBarColor = theme.buttonBg;
+
+      // In mobile pickup mode, tint html background with mobileBarColor so Android Chrome / iOS bottom navigation bar
+      // and safe-area match the configured Button Color (fixed background image still covers the full viewport above it)
+      document.documentElement.style.backgroundColor =
+        route === 'mobile_pickup' ? mobileBarColor : theme.surfaceBg;
+      document.body.style.backgroundColor = 'transparent';
+
       const themeColorMeta = document.getElementById('theme-color') || document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
         themeColorMeta.setAttribute('content', mobileBarColor);
+      }
+
+      const navButtonMeta =
+        document.getElementById('navbutton-color') ||
+        document.querySelector('meta[name="msapplication-navbutton-color"]');
+      if (navButtonMeta) {
+        navButtonMeta.setAttribute('content', mobileBarColor);
       }
 
       const appleStatusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
@@ -321,8 +346,8 @@ export default function App() {
         appleStatusMeta.setAttribute('content', theme.isDark ? 'black-translucent' : 'default');
       }
 
-      // Dynamically update the Web App Manifest theme_color so Android Chrome / Samsung Internet
-      // bottom bar and installed PWA chrome always match the brand's button color (never purple)
+      // Dynamically update the Web App Manifest theme_color & background_color so Android Chrome / Samsung Internet
+      // top & bottom bars and installed PWA chrome always match the brand's button color
       const manifestLink = document.getElementById('manifest-link') as HTMLLinkElement | null;
       let blobUrl: string | null = null;
       if (manifestLink && typeof window !== 'undefined') {
@@ -337,7 +362,7 @@ export default function App() {
           scope: `${origin}/`,
           display: 'standalone',
           orientation: 'portrait-primary',
-          background_color: theme.surfaceBg,
+          background_color: mobileBarColor,
           theme_color: mobileBarColor,
           icons: [
             { src: `${origin}/icon-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -548,7 +573,7 @@ export default function App() {
               onOpenCashier={() => navigateTo('cashier', true)}
             />
           ) : (
-            <div style={route === 'kiosk' ? getDisplayZoomStyle(activeTotemProfile) : undefined}>
+            <div className="w-full max-w-full">
               <Menu
                 mode={route === 'mobile_pickup' ? 'mobile_pickup' : 'totem'}
                 displayProfile={route === 'kiosk' ? activeTotemProfile : null}
@@ -560,7 +585,11 @@ export default function App() {
                 onScreenChange={setActiveScreen}
                 onSecretLogoUnlock={route === 'kiosk' ? () => setSecretModalOpen(true) : undefined}
               />
-              <Footer settings={settings} hideActionButtons={activeScreen !== 'menu'} />
+              <Footer
+                settings={settings}
+                hideActionButtons={activeScreen !== 'menu'}
+                disableExternalLinks={route === 'kiosk'}
+              />
             </div>
           )}
         </div>
@@ -592,6 +621,18 @@ export default function App() {
           language={(settings.language === 'es' || settings.language === 'pt' ? settings.language : 'en')}
           enabled={route === 'kiosk' && !secretModalOpen && !totemExitLocked}
         />
+
+        {/* Edge-to-edge bottom safe-area tint in Mobile Pickup mode so bottom system bar matches Button Color */}
+        {route === 'mobile_pickup' && (
+          <div
+            aria-hidden="true"
+            className="fixed bottom-0 inset-x-0 z-50 pointer-events-none"
+            style={{
+              height: 'env(safe-area-inset-bottom, 0px)',
+              backgroundColor: theme.buttonBg,
+            }}
+          />
+        )}
 
         {/* Secret 5-Tap Admin, KDS & Cashier Access Modal */}
         <SecretAdminModal

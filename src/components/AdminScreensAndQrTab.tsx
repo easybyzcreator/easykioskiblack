@@ -765,7 +765,7 @@ export const AdminScreensAndQrTab: React.FC<AdminScreensAndQrTabProps> = ({
             </div>
             <input
               type="checkbox"
-              checked={settings.totemFullscreenPasswordLock !== false}
+              checked={settings.totemFullscreenPasswordLock === true}
               onChange={(e) =>
                 persistPartialSettings(
                   { totemFullscreenPasswordLock: e.target.checked },

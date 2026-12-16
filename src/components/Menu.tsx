@@ -1927,6 +1927,7 @@ export default function Menu({
           buttonColor={settings.buttonColor}
           glassColor={settings.glassColor}
           textColor={settings.textColor}
+          darkMode={settings.darkMode}
           language={activeLanguage}
           onResetKiosk={handleFullKioskReset}
         />
@@ -2108,6 +2109,7 @@ export default function Menu({
           buttonColor={settings.buttonColor}
           glassColor={settings.glassColor}
           textColor={settings.textColor}
+          darkMode={settings.darkMode}
           language={activeLanguage}
           onResetKiosk={handleFullKioskReset}
         />
@@ -2342,26 +2344,21 @@ export default function Menu({
                   : (settings.logo || 'https://i.ibb.co/1t0DZbPG/patitour-2026-06-05-T085539-099.png');
 
         return (
-          <div
-            ref={totemStickyHeaderRef}
-            className="sticky top-0 z-30 w-[calc(100%+2rem)] -mx-4 -mt-4 px-4 pt-4 pb-3 mb-6 backdrop-blur-xl border-b shadow-sm"
-            style={{
-              backgroundColor: theme.headerBg,
-              borderColor: theme.primaryBorder,
-            }}
-          >
-            <div className="max-w-5xl xl:max-w-6xl mx-auto flex flex-col items-center">
+          <>
+            {/* Scrolling Brand Hero (Logo + Title + Slogan) — scrolls away smoothly so products have full screen space */}
+            <div className="w-full max-w-5xl xl:max-w-6xl mx-auto pt-4 pb-3 flex flex-col items-center">
               {/* Circular Logo — 5 rapid taps open Secret Admin/KDS/Cashier modal */}
               <div className="mb-3 relative">
                 <div
                   onClick={handleLogoTap}
-                  className="w-[256px] h-[256px] sm:w-[280px] sm:h-[280px] rounded-full p-1.5 shadow-md flex items-center justify-center overflow-hidden border-2 cursor-default"
+                  className="w-[176px] h-[176px] sm:w-[210px] sm:h-[210px] rounded-full p-1.5 shadow-md flex items-center justify-center overflow-hidden border-2 cursor-default"
                   style={{ borderColor: theme.primary, backgroundColor: theme.cardBgSolid }}
                 >
                   <img
                     src={logoSrc}
                     alt="Logo"
-                    className="w-full h-full object-cover rounded-full pointer-events-none"
+                    draggable={false}
+                    className="w-full h-full object-cover rounded-full pointer-events-none select-none"
                     referrerPolicy="no-referrer"
                   />
                 </div>
@@ -2369,7 +2366,7 @@ export default function Menu({
 
               {/* Brand Title */}
               <h1
-                className="text-3xl sm:text-4xl font-serif font-bold mb-3 text-center tracking-tight"
+                className="text-3xl sm:text-4xl font-serif font-bold mb-2.5 text-center tracking-tight"
                 style={{ color: theme.brandText }}
               >
                 {renderTitle(settings.introTitle || settings.brandName || 'Easy kioski Black')}
@@ -2378,13 +2375,13 @@ export default function Menu({
               {/* Slogan Pill */}
               {selectedCatalog && sloganLines.length > 0 ? (
                 <div
-                  className="flex flex-col items-center mb-4 max-w-md mx-auto backdrop-blur-md px-5 py-3 rounded-[2rem] border shadow-sm"
+                  className="flex flex-col items-center mb-3 max-w-md mx-auto backdrop-blur-md px-5 py-2.5 rounded-[2rem] border shadow-sm"
                   style={{
                     backgroundColor: theme.cardBg,
                     borderColor: theme.primaryBorder,
                   }}
                 >
-                  <ul className="text-left space-y-1.5 text-xs font-sans font-semibold" style={{ color: theme.text }}>
+                  <ul className="text-left space-y-1 text-xs font-sans font-semibold" style={{ color: theme.text }}>
                     {sloganLines.map((line, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <span className="shrink-0 select-none mt-0.5" style={{ color: theme.primary }}>✦</span>
@@ -2394,24 +2391,27 @@ export default function Menu({
                   </ul>
                 </div>
               ) : sloganText ? (
-                <p className="font-medium mb-4 text-center whitespace-pre-wrap max-w-md mx-auto text-sm" style={{ color: theme.text }}>
+                <p className="font-medium mb-3 text-center whitespace-pre-wrap max-w-md mx-auto text-sm" style={{ color: theme.text }}>
                   {sloganText}
                 </p>
               ) : null}
+            </div>
 
-              {/* Centered Category Menu — Below Brand Name & Slogan, max 5 per row */}
-              {categoryRows.length > 0 && (
-                <div
-                  className="w-full flex flex-col items-center gap-3 p-3 rounded-2xl border shadow-xs"
-                  style={{
-                    backgroundColor: theme.pillBg,
-                    borderColor: theme.primaryBorder,
-                  }}
-                >
+            {/* Compact Sticky Category Bar — ONLY the categories stay pinned while scrolling so 85%+ of the screen stays open for products */}
+            {categoryRows.length > 0 && (
+              <div
+                ref={totemStickyHeaderRef}
+                className="sticky top-0 z-30 w-full max-w-5xl xl:max-w-6xl mx-auto py-2.5 px-3 mb-6 rounded-2xl backdrop-blur-xl border shadow-md"
+                style={{
+                  backgroundColor: theme.headerBg,
+                  borderColor: theme.primaryBorder,
+                }}
+              >
+                <div className="w-full flex flex-col items-center gap-2">
                   {categoryRows.map((row, rowIdx) => (
                     <div
                       key={rowIdx}
-                      className="flex flex-wrap items-center justify-center gap-3.5 w-full"
+                      className="flex flex-wrap items-center justify-center gap-2.5 w-full"
                     >
                       {row.map((cat) => (
                         <button
@@ -2420,12 +2420,12 @@ export default function Menu({
                           onClick={() => {
                             const el = document.getElementById(`menu-cat-${cat.id}`);
                             if (el) {
-                              const headerOffset = (totemStickyHeaderRef.current?.offsetHeight || 500) + 16;
+                              const headerOffset = (totemStickyHeaderRef.current?.offsetHeight || 80) + 16;
                               const targetTop = el.getBoundingClientRect().top + window.scrollY - headerOffset;
                               window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
                             }
                           }}
-                          className="px-7 py-3.5 rounded-2xl text-3xl sm:text-4xl font-serif font-bold tracking-tight leading-tight whitespace-nowrap transition-all cursor-pointer shrink-0 border shadow-xs hover:brightness-110 active:scale-95"
+                          className="px-5 py-2.5 rounded-xl text-lg sm:text-xl font-serif font-bold tracking-tight leading-tight whitespace-nowrap transition-all cursor-pointer shrink-0 border shadow-xs hover:brightness-110 active:scale-95"
                           style={{
                             backgroundColor: theme.buttonBg,
                             color: theme.buttonContrast,
@@ -2438,9 +2438,9 @@ export default function Menu({
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
-          </div>
+              </div>
+            )}
+          </>
         );
       })() : (
         <>
@@ -4262,6 +4262,7 @@ export default function Menu({
         buttonColor={settings.buttonColor}
         glassColor={settings.glassColor}
         textColor={settings.textColor}
+        darkMode={settings.darkMode}
         language={activeLanguage}
         onResetKiosk={handleFullKioskReset}
       />
