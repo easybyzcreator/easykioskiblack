@@ -217,8 +217,9 @@ export const PricingAdmin: React.FC<PricingAdminProps> = ({
   categories = [],
 }) => {
   const currencySymbol = getCurrencySymbol(settings?.currency || 'USD');
-  const accentColor = settings?.primaryColor || '#5e1742';
+  const accentColor = settings?.buttonColor?.trim() || settings?.primaryColor || '#5e1742';
   const accentText = getContrastText(accentColor);
+  const isDark = !!settings?.darkMode;
 
   const [activeSubTab, setActiveSubTab] = useState<'calculator' | 'saved'>('calculator');
   const [savedRecipes, setSavedRecipes] = useState<SavedPricingRecipe[]>([]);
@@ -691,10 +692,10 @@ export const PricingAdmin: React.FC<PricingAdminProps> = ({
       {/* Top Bar: Header & Mode Toggle */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
+          <h2 className={`text-2xl sm:text-3xl font-serif font-bold ${isDark ? 'text-white drop-shadow-sm' : 'text-stone-900'}`}>
             Precificação Inteligente
           </h2>
-          <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
+          <p className={`text-xs sm:text-sm mt-0.5 ${isDark ? 'text-white/85 drop-shadow-sm' : 'text-stone-500'}`}>
             Calcule custos reais, margem de lucro e taxas de pagamento em 3 passos simples.
           </p>
         </div>
@@ -743,9 +744,9 @@ export const PricingAdmin: React.FC<PricingAdminProps> = ({
       {activeSubTab === 'calculator' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT COLUMN: STEPS 1 & 2 */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 min-w-0 space-y-6">
             {/* CARD 1: 1. Qual é a receita ou produto? */}
-            <div className="bg-white rounded-3xl border border-stone-200/90 shadow-sm p-6 space-y-5">
+            <div className="bg-white rounded-3xl border border-stone-200/90 shadow-sm p-6 space-y-5 min-w-0 overflow-hidden">
               <div className="border-b border-stone-100 pb-4">
                 <h3 className="text-xl font-serif font-bold text-stone-900">
                   1. Qual é a receita ou produto?
@@ -825,7 +826,7 @@ export const PricingAdmin: React.FC<PricingAdminProps> = ({
 
               {/* Optional Menu Product Link */}
               {products.length > 0 && (
-                <div className="pt-3 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <div className="pt-3 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center gap-2.5 w-full min-w-0">
                   <label className="text-[11px] font-bold text-stone-500 flex items-center gap-1.5 shrink-0">
                     <Link2 size={13} />
                     <span>Vincular ao Cardápio (opcional):</span>
@@ -833,7 +834,7 @@ export const PricingAdmin: React.FC<PricingAdminProps> = ({
                   <select
                     value={selectedProductId}
                     onChange={(e) => handleLinkMenuProduct(e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-xl border border-stone-200 bg-stone-50/70 text-xs font-semibold text-stone-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-stone-900/10"
+                    className="w-full sm:flex-1 min-w-0 max-w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50/70 text-xs font-semibold text-stone-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-stone-900/10 truncate"
                   >
                     <option value="">Não vincular (receita avulsa)</option>
                     {products.map((p) => (
@@ -1099,8 +1100,8 @@ export const PricingAdmin: React.FC<PricingAdminProps> = ({
           </div>
 
           {/* RIGHT COLUMN (STICKY): STEP 3 */}
-          <div className="lg:col-span-5 lg:sticky lg:top-6">
-            <div className="bg-white rounded-3xl border border-stone-200/90 shadow-md p-6 space-y-5">
+          <div className="lg:col-span-5 min-w-0 lg:sticky lg:top-6">
+            <div className="bg-white rounded-3xl border border-stone-200/90 shadow-md p-6 space-y-5 min-w-0 overflow-hidden">
               <div className="border-b border-stone-100 pb-3.5">
                 <h3 className="text-xl font-serif font-bold text-stone-900">
                   3. Lucro, Taxas e Preço Final
